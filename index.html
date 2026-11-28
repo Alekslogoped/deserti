@@ -1,1 +1,617 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Фабрика тортов</title>
+<style>
+:root {
+  font-family:"Trebuchet MS",system-ui,sans-serif;
+  color:#3a2947;
+  background:#2d203a;
+  color-scheme:light;
+}
+* {box-sizing:border-box}
+body {margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#5c406b,#2d203a 72%)}
+button {font:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled {cursor:default}
+button:focus-visible {outline:3px solid #bc5288;outline-offset:2px}
+[hidden] {display:none!important}
+.shell {max-width:1270px;margin:auto;padding:clamp(14px,4vh,44px) 24px 20px}
+header,.tools,.check-row {display:flex;align-items:center;gap:8px}
+header {justify-content:space-between;color:#fff6f7;margin-bottom:15px}
+h1 {font-size:clamp(1.6rem,4vw,2.45rem);letter-spacing:-.04em;margin:0}
+.tools {flex-wrap:wrap}
+.tool,.download {color:white;background:#ffffff16;border:1px solid #ffffff40;border-radius:11px;padding:8px 11px;font-weight:700}
+.tool:hover,.download:hover {background:#ffffff2d}
+main {display:grid;grid-template-columns:minmax(225px,.84fr) minmax(0,2.5fr);gap:13px}
+.card {background:#fff9ed;border-radius:23px;overflow:hidden;box-shadow:0 10px 30px #1d102244}
+.order {padding:15px;background:#fff1ee}
+.counter {display:inline-block;margin:0;padding:4px 9px;border-radius:20px;background:#f6d9e7;font-size:.86rem;font-weight:800}
+h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027em}
+.scene {
+  position:relative;isolation:isolate;overflow:hidden;border-radius:17px;
+  background:radial-gradient(ellipse at 48% 55%,#fff8f2,#f5d3df);
+  border:1px solid #efc3d2;
+}
+.scene.arrived {background:radial-gradient(ellipse at 50% 48%,#fff3bd,#f3cedf)}
+.hero {width:100%;height:auto;display:block}
+.scene.enter .hero {animation:arrive .42s ease both}
+@keyframes arrive {from{transform:translateX(-25%);opacity:.25}to{transform:translateX(0);opacity:1}}
+.wish {
+  width:84%;position:absolute;top:5%;left:8%;z-index:1;
+  display:grid;justify-items:center;padding:6px 2px 1px;
+  border-radius:22px;background:#fffdf9;border:2px solid #e3b3ce;
+  box-shadow:0 4px #dca3c43d;text-align:center;
+}
+.wish::after {
+  content:"";position:absolute;left:51%;top:100%;margin-top:-7px;
+  width:13px;height:13px;background:#fffdf9;
+  border-right:2px solid #e3b3ce;border-bottom:2px solid #e3b3ce;
+  transform:rotate(45deg);border-radius:0 0 4px 0;
+}
+.wish p {margin:2px 0;font-weight:800;font-size:clamp(.83rem,1.65vw,1.05rem)}
+.wish canvas {display:block;width:min(88%,185px);height:auto;position:relative;z-index:1}
+.scene.arrived .wish {padding:9px 2px}
+.stars {display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.stars span {
+  width:29px;height:28px;display:grid;place-items:center;
+  border-radius:8px;background:#f6dce7;color:#926887;border:1px solid #eac2d4;
+}
+.stars .earned {background:#ffdf91;color:#74430e;border-color:#e5b66c}
+.workshop {min-width:0}
+.factory {
+  height:clamp(230px,34vh,322px);position:relative;overflow:hidden;
+  background-color:#ead8f6;
+  background-image:linear-gradient(#fff5 1px,transparent 1px),linear-gradient(90deg,#fff5 1px,transparent 1px),radial-gradient(ellipse,#fff5f4,#e6cef3);
+  background-size:30px 30px,30px 30px,auto;
+}
+.factory-head {
+  height:42px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 13px;background:#f9edf9;border-bottom:1px solid #ddbee7;font-weight:800;
+}
+#factory-status {color:#654d74;font-size:.84rem}
+.pipes {
+  position:absolute;left:8px;right:8px;top:42px;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;pointer-events:none;
+}
+.pipe {display:flex;flex-direction:column;align-items:center;--tone:#aa82d3;--light:#ddb6f5}
+.pipe:nth-child(2) {--tone:#dc945d;--light:#ffd79d}
+.pipe:nth-child(3) {--tone:#d47aa7;--light:#f8b6d0}
+.pipe:nth-child(4) {--tone:#62ad92;--light:#b1e8ce}
+.shaft {height:49px;width:19px;border:2px solid #886695;border-top:0;background:repeating-linear-gradient(148deg,var(--tone) 0 9px,var(--light) 9px 17px)}
+.nozzle {
+  margin-top:-5px;width:min(83%,89px);height:51px;display:grid;place-items:center;position:relative;
+  background:linear-gradient(155deg,#fff8,transparent 52%),linear-gradient(var(--light),var(--tone));
+  border:2px solid #886695;border-radius:19px 19px 13px 13px;box-shadow:inset 0 -5px #5436652a;
+}
+.nozzle span {background:#fff9;color:#644572;border-radius:8px;padding:1px 7px;font-weight:900;font-size:1.18rem}
+.nozzle::after {content:"";width:26px;height:9px;position:absolute;bottom:-10px;border:2px solid #886695;border-radius:0 0 10px 10px;background:var(--tone)}
+.pipe.active .nozzle {filter:drop-shadow(0 5px 8px #73429d50);outline:2px solid #fffbab;outline-offset:2px}
+.belt {
+  position:absolute;bottom:17px;left:0;right:0;height:57px;border-block:2px solid #63477d;
+  background:#5b3f70;box-shadow:0 7px #c0a5d2;overflow:hidden;
+}
+.belt::before {
+  display:block;content:"";height:37px;
+  background:repeating-linear-gradient(118deg,#c4a1df 0 3px,#916ab0 3px 59px);
+}
+.belt::after {
+  display:block;content:"";height:16px;
+  background:radial-gradient(circle at 14px 7px,#d3b7e9 0 2px,#8f6bac 3px 5px,transparent 6px) 0 0/43px 16px repeat-x;
+}
+.belt.rolling::before {animation:roll .48s ease both}
+@keyframes roll {to{background-position:86px 0}}
+.project {
+  position:absolute;z-index:1;bottom:21px;left:var(--pos,13%);width:min(31%,227px);height:auto;
+  transform:translateX(-50%);transition:left .44s ease,opacity .2s linear;
+}
+.project.delivered {opacity:0}
+.controls {padding:10px 8px 11px}
+.options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.group {
+  --group:#f3e2fb;display:grid;grid-template-rows:minmax(33px,auto) repeat(3,minmax(53px,auto));gap:5px;
+}
+.group:nth-child(2) {--group:#fbe9cb}
+.group:nth-child(3) {--group:#f9e0eb}
+.group:nth-child(4) {--group:#dbf3e8}
+.group h3 {
+  margin:0;display:grid;place-items:center;text-align:center;padding:4px 2px;
+  background:var(--group);border:1px solid #d9c3df;border-radius:9px;
+  font-size:clamp(.72rem,1.55vw,.95rem);line-height:1.05;
+}
+.group.active h3 {outline:2px solid #9560b5;outline-offset:-1px}
+.group.wrong h3 {background:#ffe1e4;outline:2px solid #c06d88;outline-offset:-1px;color:#833049}
+.choice {
+  position:relative;display:grid;grid-template-columns:minmax(24px,39%) minmax(0,1fr);
+  align-items:center;justify-items:center;gap:3px;padding:3px 5px;
+  background:linear-gradient(#fffdf8,#fff1e8);border:1px solid #ead0ce;border-radius:10px;
+  color:#493155;font-weight:800;font-size:clamp(.73rem,1.45vw,.94rem);
+  line-height:1.04;overflow-wrap:anywhere;
+}
+.choice canvas {display:block;width:min(100%,70px);height:auto}
+.choice:hover:not(:disabled) {border-color:#af78c1}
+.choice[aria-pressed="true"] {border-color:#9060b6;background:var(--group);box-shadow:inset 0 0 0 1px #9060b6}
+.check-row {justify-content:space-between;padding:1px 9px 11px;min-height:48px}
+.feedback {font-size:.89rem;font-weight:750;margin:0}
+.feedback.retry {color:#8c365c}
+.feedback.good {color:#216849}
+.primary {
+  background:#653f8e;color:white;font-weight:800;flex:none;
+  border:0;border-radius:11px;min-height:42px;padding:8px 13px;box-shadow:inset 0 -3px #3a235253;
+}
+.primary:hover {background:#764ba3}
+.primary:disabled {color:#6d5875;background:#ebdeed;box-shadow:none}
+.footer {text-align:right;margin-top:10px}
+.download {font-size:.83rem}
+dialog {width:min(460px,calc(100% - 24px));background:#fff9ee;color:#3a2947;border:0;border-radius:19px;padding:18px}
+dialog::backdrop {background:#251b31db}
+dialog ol {padding-left:21px;line-height:1.44}
+@media(max-width:830px) {
+  .shell {padding:13px}
+  main {grid-template-columns:minmax(178px,.83fr) minmax(0,2.4fr);gap:9px}
+  .choice {grid-template-columns:1fr;gap:1px}
+  .choice canvas {width:min(100%,63px)}
+  .order {padding:10px}
+}
+@media(max-width:605px) {
+  header {flex-wrap:wrap;margin-bottom:8px}
+  .tool {padding:5px 8px;font-size:.8rem;min-height:35px}
+  main {grid-template-columns:minmax(0,1fr)}
+  .order {display:grid;grid-template-columns:minmax(0,1fr) minmax(132px,45%);gap:3px 8px;align-content:center;align-items:start}
+  .counter,.stars {justify-self:start}
+  .order h2 {margin:4px 0 6px}
+  .scene {grid-column:2;grid-row:1/5}
+  .wish p {font-size:.79rem}
+  .stars {margin:1px 0 0}
+  .stars span {width:21px;height:21px;font-size:.8rem;border-radius:5px}
+  .factory {height:194px}
+  .factory-head {height:35px}
+  .pipes {top:35px}
+  .shaft {height:27px;width:15px}
+  .nozzle {height:36px;border-radius:13px}
+  .nozzle span {font-size:.95rem}
+  .nozzle::after {height:6px;bottom:-7px;width:18px}
+  .belt {height:45px;bottom:10px}
+  .belt::before {height:27px}
+  .project {width:min(34%,170px);bottom:11px}
+  .choice {font-size:.73rem}
+  .choice canvas {width:min(100%,54px)}
+  .controls {padding:7px 5px}
+  .check-row {padding-inline:6px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <h1>Фабрика тортов</h1>
+    <div class="tools">
+      <button class="tool" id="rules" type="button">Правила</button>
+      <button class="tool" id="reset" type="button">Заново</button>
+      <button class="tool" id="full" type="button">Во весь экран</button>
+    </div>
+  </header>
+  <main>
+    <section class="card order" aria-labelledby="name">
+      <p class="counter" id="counter"></p>
+      <h2 id="name"></h2>
+      <div class="scene" id="scene">
+        <canvas class="hero" id="hero" width="320" height="348" role="img"></canvas>
+        <div class="wish">
+          <p id="wish-text">Я хочу такой торт!</p>
+          <canvas id="sample" width="230" height="126" role="img"></canvas>
+        </div>
+      </div>
+      <div class="stars" id="stars" role="img"></div>
+    </section>
+    <section class="card workshop" aria-label="Цех">
+      <div class="factory">
+        <div class="factory-head">Конвейер <span id="factory-status"></span></div>
+        <div class="pipes" id="pipes" aria-hidden="true"></div>
+        <div class="belt" id="belt" aria-hidden="true"></div>
+        <canvas class="project" id="project" width="300" height="179" role="img"></canvas>
+      </div>
+      <div class="controls">
+        <div class="options" id="options"></div>
+      </div>
+      <div class="check-row">
+        <p id="feedback" class="feedback" role="status"></p>
+        <button class="primary" id="action" type="button">Проверить торт</button>
+      </div>
+    </section>
+  </main>
+  <div class="footer"><button class="download" id="download" type="button">Скачать index.html для GitHub</button></div>
+  <dialog id="help" aria-labelledby="rules-title">
+    <h2 id="rules-title">Как играть</h2>
+    <ol>
+      <li>Посмотри на торт в облачке над героем.</li>
+      <li>Выбери такую же форму, цвет коржа, подливку и украшение. Нажми на другую картинку в нужном столбце, если хочешь что-то поменять.</li>
+      <li>Нажми «Проверить торт». Если торты совпали, герой получит заказ.</li>
+    </ol>
+    <form method="dialog"><button type="submit" class="primary">Понятно</button></form>
+  </dialog>
+</div>
+<script>
+"use strict";
+const source="<!doctype html>\n"+document.documentElement.outerHTML;
+const $=id=>document.getElementById(id);
+const groups=[
+  {title:"Форма",sign:"◇",labels:["Круг","Квадрат","Сердце"]},
+  {title:"Цвет коржа",sign:"≋",labels:["Жёлтый","Тёмный","Розовый"]},
+  {title:"Подливка",sign:"●",labels:["Шоколад","Клубника","Лимон"]},
+  {title:"Украшение",sign:"✿",labels:["Цветок","Сердечко","Звезда"]}
+];
+const heroes=[
+  {name:"Тигр Марк",fur:"#eb9653",light:"#ffd17b",face:"#ffe7bb",shirt:"#72beac"},
+  {name:"Мартышка Марта",fur:"#a46c53",light:"#cf9572",face:"#ffd3a3",shirt:"#dc91b4"},
+  {name:"Крот Артур",fur:"#797187",light:"#a79bb0",face:"#e9c9cd",shirt:"#9da9e0"},
+  {name:"Барсук Аркадий",fur:"#777684",light:"#aca9b5",face:"#f2e7e8",shirt:"#e7ab72"}
+];
+const orders=[
+  [0,[0,0,1,1]],
+  [1,[1,2,2,2]],
+  [2,[2,1,0,0]],
+  [3,[1,0,0,2]],
+  [0,[2,2,2,1]],
+  [1,[0,1,1,0]]
+];
+const sponge=[["#ffdd91","#d59847"],["#bc826a","#693d36"],["#f5a5c0","#c46089"]];
+const syrup=[["#ae7764","#663930"],["#ff9da3","#d33d6b"],["#fff1a0","#e7ab42"]];
+const centers=[13,37.5,62.5,87];
+const panels=[];
+const pipes=[];
+const stars=[];
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let current=0;
+let picks=[null,null,null,null];
+let errors=[];
+let selected=0;
+let position=centers[0];
+let phase="build";
+let timer;
 
+function gradient(c,y,h,a,b){
+  const g=c.createLinearGradient(0,y,0,y+h);
+  g.addColorStop(0,a);g.addColorStop(1,b);
+  return g;
+}
+function oval(c,x,y,rx,ry,color,rotate=0){
+  c.beginPath();c.ellipse(x,y,rx,ry,rotate,0,Math.PI*2);c.fillStyle=color;c.fill();
+}
+function mark(c,color,width,draw){
+  c.beginPath();draw();c.strokeStyle=color;c.lineWidth=width;c.lineCap="round";c.lineJoin="round";c.stroke();
+}
+function outline(c,shape,x,y,w,h){
+  c.beginPath();
+  if(shape===1){
+    c.roundRect(x-w,y-h,w*2,h*2,[h*.45,h*.45,h*.62,h*.62]);
+  }else if(shape===2){
+    c.moveTo(x,y+h*1.25);
+    c.bezierCurveTo(x-w*.74,y+h*.62,x-w,y+h*.05,x-w,y-h*.39);
+    c.bezierCurveTo(x-w,y-h*1.45,x-w*.24,y-h*1.39,x,y-h*.62);
+    c.bezierCurveTo(x+w*.24,y-h*1.39,x+w,y-h*1.45,x+w,y-h*.39);
+    c.bezierCurveTo(x+w,y+h*.05,x+w*.74,y+h*.62,x,y+h*1.25);
+  }else{
+    c.ellipse(x,y,w,h,0,0,Math.PI*2);
+  }
+  c.closePath();
+}
+function slice(c,kind,y,w,h,tall,side,top){
+  c.fillStyle=side;
+  for(let d=tall;d>=0;d-=2){outline(c,kind,0,y+d,w,h);c.fill()}
+  outline(c,kind,0,y,w,h);c.fillStyle=top;c.fill();
+}
+function mold(c,kind,y=17){
+  slice(c,kind,y,65,22,12,gradient(c,y,35,"#c69bdf","#82629d"),"#e6d0f7");
+  outline(c,kind,0,y-1,55,16);
+  c.fillStyle="#aa8aba";c.fill();
+}
+function spongeLayer(c,kind,type){
+  const [light,dark]=sponge[type];
+  slice(c,kind,-20,64,25,39,gradient(c,-8,61,light,dark),light);
+  for(let i=0;i<15;i++){
+    const x=((i*31)%101)-50;
+    const y=13+((i*9)%15);
+    if(kind!==2||Math.abs(x)<38) oval(c,x,y,1.25,1,dark+"85");
+  }
+}
+function glaze(c,kind,type,y=-28){
+  const [light,dark]=syrup[type];
+  const side=gradient(c,y-2,56,light,dark);
+  slice(c,kind,y,66,26,9,side,gradient(c,y-27,58,light,dark));
+  for(let i=0;i<7;i++){
+    const x=(i-3)*17;
+    const ratio=x/66;
+    const rim=kind===1?1:kind===2?1.25-Math.abs(ratio)*1.3:Math.sqrt(1-ratio*ratio);
+    const start=y+26*rim+4;
+    c.beginPath();
+    c.moveTo(x-5,start-1);
+    c.quadraticCurveTo(x-4,start+((i%3)+1)*5,x,start+((i%3)+1)*5);
+    c.quadraticCurveTo(x+4,start+((i%3)+1)*5,x+5,start-3);
+    c.closePath();c.fillStyle=side;c.fill();
+  }
+  mark(c,"#fff8",2.7,()=>{c.moveTo(-39,y-11);c.quadraticCurveTo(-27,y-18,-17,y-16)});
+}
+function ornament(c,type,x,y,scale=1){
+  c.save();c.translate(x,y);c.scale(scale,scale);
+  if(type===0){
+    for(let i=0;i<6;i++){
+      c.save();c.rotate(i*Math.PI/3);
+      oval(c,0,-11,6.4,9,gradient(c,-20,18,"#d9f6ff","#4f94c9"));c.restore();
+    }
+    oval(c,0,0,5.5,5.5,"#ffdf80");
+  }else if(type===1){
+    c.beginPath();c.moveTo(0,13);
+    c.bezierCurveTo(-31,-4,-14,-22,0,-11);
+    c.bezierCurveTo(14,-22,31,-4,0,13);
+    c.fillStyle=gradient(c,-17,32,"#ffc0d8","#de6894");c.fill();
+    oval(c,-8,-7,3.5,2,"#ffe7f1",-.4);
+  }else{
+    c.beginPath();
+    for(let i=0;i<10;i++){
+      const angle=-Math.PI/2+i*Math.PI/5;
+      const r=i%2?9:19;
+      const x=Math.cos(angle)*r,y=Math.sin(angle)*r;
+      if(i===0)c.moveTo(x,y);else c.lineTo(x,y);
+    }
+    c.closePath();c.fillStyle=gradient(c,-19,36,"#fff09e","#ec9b40");c.fill();
+    oval(c,-3,-5,3,2,"#fff7c8");
+  }
+  c.restore();
+}
+function cake(c,parts,x,y,scale){
+  const [shape,color,pour,decoration]=parts;
+  const kind=shape??0;
+  c.save();c.translate(x,y);c.scale(scale,scale);
+  oval(c,0,49,84,11,"#6a487c30");
+  oval(c,0,44,82,12,"#c5aad5");
+  oval(c,0,41,81,12,"#fff5fb");
+  oval(c,0,40,68,7,"#ebd9ed");
+  if(color!==null)spongeLayer(c,kind,color);
+  else if(shape!==null)mold(c,kind);
+  if(pour!==null)glaze(c,kind,pour);
+  if(decoration!==null)ornament(c,decoration,0,-37,1.04);
+  c.restore();
+}
+function drawHero(heroIndex,recipe,done){
+  const c=$("hero").getContext("2d");
+  const h=heroes[heroIndex];
+  c.clearRect(0,0,320,348);
+  oval(c,160,329,91,11,"#ad69932a");
+  oval(c,160,299,78,40,h.shirt);
+  oval(c,160,284,50,18,"#ffffff22");
+  if(heroIndex!==2){
+    for(const x of [105,215]){
+      const earY=heroIndex===1?206:160;
+      oval(c,x,earY,heroIndex===1?23:19,19,h.fur);
+      oval(c,x,earY,12,11,h.face);
+    }
+  }
+  oval(c,160,210,66,62,gradient(c,148,123,h.light,h.fur));
+  if(heroIndex===0){
+    for(const [x,target] of [[142,149],[160,160],[178,171]]){
+      mark(c,"#7c4a36",5,()=>{c.moveTo(x,154);c.lineTo(target,171)});
+    }
+    for(const sign of [-1,1]){
+      mark(c,"#7c4a36",4.5,()=>{
+        c.moveTo(160+sign*59,197);c.lineTo(160+sign*46,202);
+        c.moveTo(160+sign*61,214);c.lineTo(160+sign*48,217);
+      });
+    }
+  }else if(heroIndex===1){
+    oval(c,141,206,29,38,h.face,-.19);
+    oval(c,179,206,29,38,h.face,.19);
+  }else if(heroIndex===3){
+    oval(c,134,203,14,40,"#4a4351",-.38);
+    oval(c,186,203,14,40,"#4a4351",.38);
+    oval(c,160,199,13,49,h.face);
+  }
+  oval(c,160,231,36,24,h.face);
+  for(const x of [137,183]){
+    oval(c,x,204,6.5,9,"#352639");
+    oval(c,x+1.5,201,2,2.5,"#fff");
+    oval(c,x+(x<160?-12:12),221,8,3.8,"#f591a4a0");
+  }
+  oval(c,160,222,heroIndex===2?12:8,5,heroIndex===2?"#d67793":"#624354");
+  mark(c,"#6e4759",2.4,()=>{c.moveTo(149,235);c.quadraticCurveTo(160,248,171,235)});
+  if(done){
+    cake(c,recipe,160,287,.89);
+    oval(c,98,314,17,10,h.light,-.33);
+    oval(c,222,314,17,10,h.light,.33);
+    for(const [x,y] of [[70,183],[247,174],[265,220],[61,238]]){
+      mark(c,"#fff6b3",3,()=>{c.moveTo(x-6,y);c.lineTo(x+6,y);c.moveTo(x,y-6);c.lineTo(x,y+6)});
+    }
+  }else{
+    oval(c,109,295,17,11,h.light,-.33);
+    oval(c,211,295,17,11,h.light,.33);
+  }
+}
+function recipeLabel(values){
+  return values.map((value,index)=>value===null?null:groups[index].labels[value]).filter(Boolean).join(", ");
+}
+function drawCanvases(hero,recipe,done){
+  const sample=$("sample");
+  const sc=sample.getContext("2d");
+  sc.clearRect(0,0,sample.width,sample.height);
+  sample.hidden=done;
+  if(!done){
+    cake(sc,recipe,115,60,1.02);
+    sample.setAttribute("aria-label","Торт в облачке: "+recipeLabel(recipe));
+  }
+  const p=$("project");
+  const pc=p.getContext("2d");
+  pc.clearRect(0,0,p.width,p.height);
+  cake(pc,picks,150,100,1.32);
+  p.style.setProperty("--pos",position+"%");
+  p.classList.toggle("delivered",done);
+  p.setAttribute("aria-label",picks.every(x=>x===null)?"Пустая подставка":"Торт на ленте: "+recipeLabel(picks));
+  drawHero(hero,recipe,done);
+  $("hero").setAttribute("aria-label",heroes[hero].name+(done?" держит торт":" ждёт торт"));
+}
+function icon(canvas,group,index){
+  const c=canvas.getContext("2d");
+  c.translate(55,29);c.scale(.52,.52);
+  if(group===0)mold(c,index,0);
+  else if(group===1){c.translate(0,-5);spongeLayer(c,0,index)}
+  else if(group===2)glaze(c,0,index,-7);
+  else ornament(c,index,0,0,2);
+}
+function feedback(message,tone=""){
+  $("feedback").textContent=message;
+  $("feedback").className="feedback"+(tone?" "+tone:"");
+}
+function render(){
+  const [hero,recipe]=orders[current];
+  const done=phase==="done";
+  const count=current+Number(done);
+  $("counter").textContent="Заказ "+(current+1)+" из "+orders.length;
+  $("name").textContent=heroes[hero].name;
+  $("scene").classList.toggle("arrived",done);
+  $("wish-text").textContent=done?"Спасибо за торт!":"Я хочу такой торт!";
+  drawCanvases(hero,recipe,done);
+  $("stars").setAttribute("aria-label","Готовые заказы: "+count+" из "+orders.length);
+  stars.forEach((star,index)=>{
+    star.textContent=index<count?"★":"☆";
+    star.classList.toggle("earned",index<count);
+  });
+  panels.forEach(({box,title,buttons},index)=>{
+    const wrong=errors.includes(index);
+    title.textContent=groups[index].title+(wrong?" !":"");
+    box.classList.toggle("active",selected===index&&phase==="build");
+    box.classList.toggle("wrong",wrong);
+    pipes[index].classList.toggle("active",selected===index&&phase==="build");
+    buttons.forEach((button,value)=>{
+      button.setAttribute("aria-pressed",String(picks[index]===value));
+      button.disabled=phase!=="build";
+    });
+  });
+  $("action").textContent=done?(count===orders.length?"Играть ещё":"Следующий заказ"):"Проверить торт";
+  $("action").disabled=phase==="send"||(phase==="build"&&picks.includes(null));
+  $("factory-status").textContent=done?"Торт у героя":phase==="send"?"Везём торт герою":groups[selected].title;
+}
+function roll(x){
+  position=x;
+  $("belt").classList.remove("rolling");
+  void $("belt").offsetWidth;
+  $("belt").classList.add("rolling");
+}
+function choose(group,choice){
+  if(phase!=="build")return;
+  selected=group;
+  picks[group]=choice;
+  errors=errors.filter(index=>index!==group);
+  roll(centers[group]);
+  if(!reduced.matches&&pipes[group].animate){
+    pipes[group].animate([
+      {transform:"translateY(0)"},{transform:"translateY(10px)"},{transform:"translateY(0)"}
+    ],{duration:330,delay:170});
+  }
+  feedback(errors.length?"Поправь отмеченные детали.":picks.includes(null)?"":"Сверься с облачком и проверь торт.");
+  render();
+}
+function start(index){
+  clearTimeout(timer);
+  current=index;selected=0;picks=[null,null,null,null];errors=[];position=centers[0];phase="build";
+  feedback("Собери торт по образцу.");
+  $("scene").classList.remove("enter");
+  void $("scene").offsetWidth;
+  $("scene").classList.add("enter");
+  render();
+}
+function check(){
+  if(phase==="done"){
+    start((current+1)%orders.length);
+    panels[0].buttons[0].focus({preventScroll:true});
+    return;
+  }
+  if(phase!=="build"||picks.includes(null))return;
+  errors=orders[current][1].flatMap((piece,index)=>piece===picks[index]?[]:[index]);
+  if(errors.length){
+    selected=errors[0];
+    roll(centers[selected]);
+    feedback("Посмотри на торт в облачке и поправь отмеченные детали.","retry");
+    render();
+    panels[selected].buttons[picks[selected]].focus({preventScroll:true});
+    return;
+  }
+  phase="send";
+  roll(113);
+  feedback("Торт едет к герою.");
+  render();
+  timer=setTimeout(()=>{
+    phase="done";
+    feedback(current===orders.length-1?"Все торты доставлены!":"Герой получил свой торт!","good");
+    render();
+    $("action").focus({preventScroll:true});
+  },reduced.matches?0:465);
+}
+groups.forEach((group,index)=>{
+  const pipe=document.createElement("div");
+  pipe.className="pipe";
+  const shaft=document.createElement("span");
+  shaft.className="shaft";
+  const nozzle=document.createElement("span");
+  nozzle.className="nozzle";
+  const sign=document.createElement("span");
+  sign.textContent=group.sign;
+  nozzle.append(sign);pipe.append(shaft,nozzle);
+  $("pipes").append(pipe);pipes.push(pipe);
+
+  const box=document.createElement("div");
+  box.className="group";
+  box.setAttribute("role","group");
+  const title=document.createElement("h3");
+  title.id="group-"+index;
+  box.setAttribute("aria-labelledby",title.id);
+  box.append(title);
+  const buttons=group.labels.map((name,choice)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="choice";
+    const canvas=document.createElement("canvas");
+    canvas.width=110;canvas.height=58;canvas.setAttribute("aria-hidden","true");
+    icon(canvas,index,choice);
+    const caption=document.createElement("span");
+    caption.textContent=name;
+    button.append(canvas,caption);
+    button.addEventListener("click",()=>choose(index,choice));
+    box.append(button);
+    return button;
+  });
+  panels.push({box,title,buttons});
+  $("options").append(box);
+});
+orders.forEach(()=>{
+  const star=document.createElement("span");
+  star.setAttribute("aria-hidden","true");
+  $("stars").append(star);stars.push(star);
+});
+$("action").addEventListener("click",check);
+$("reset").addEventListener("click",()=>start(0));
+$("rules").addEventListener("click",()=>$("help").showModal());
+$("full").hidden=!document.fullscreenEnabled;
+$("full").addEventListener("click",async()=>{
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch{
+    feedback("Во весь экран игру можно открыть из скачанного файла.");
+  }
+});
+document.addEventListener("fullscreenchange",()=>{
+  $("full").textContent=document.fullscreenElement?"Выйти из полного экрана":"Во весь экран";
+});
+$("download").addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob([source],{type:"text/html;charset=utf-8"}));
+  const link=document.createElement("a");
+  link.href=url;link.download="index.html";document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+});
+start(0);
+</script>
+</body>
+</html>
