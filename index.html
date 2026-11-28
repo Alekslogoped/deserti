@@ -17,14 +17,14 @@ button {font:inherit;cursor:pointer;touch-action:manipulation}
 button:disabled {cursor:default}
 button:focus-visible {outline:3px solid #bc5288;outline-offset:2px}
 [hidden] {display:none!important}
-.shell {max-width:1270px;margin:auto;padding:clamp(14px,4vh,44px) 24px 20px}
+.shell {max-width:1460px;margin:auto;padding:clamp(12px,3vh,36px) 20px 18px}
 header,.tools,.check-row {display:flex;align-items:center;gap:8px}
 header {justify-content:space-between;color:#fff6f7;margin-bottom:15px}
 h1 {font-size:clamp(1.6rem,4vw,2.45rem);letter-spacing:-.04em;margin:0}
 .tools {flex-wrap:wrap}
-.tool,.download {color:white;background:#ffffff16;border:1px solid #ffffff40;border-radius:11px;padding:8px 11px;font-weight:700}
-.tool:hover,.download:hover {background:#ffffff2d}
-main {display:grid;grid-template-columns:minmax(225px,.84fr) minmax(0,2.5fr);gap:13px}
+.tool {color:white;background:#ffffff16;border:1px solid #ffffff40;border-radius:11px;padding:8px 11px;font-weight:700}
+.tool:hover {background:#ffffff2d}
+main {display:grid;grid-template-columns:minmax(225px,.84fr) minmax(0,2.9fr);gap:13px}
 .card {background:#fff9ed;border-radius:23px;overflow:hidden;box-shadow:0 10px 30px #1d102244}
 .order {padding:15px;background:#fff1ee}
 .counter {display:inline-block;margin:0;padding:4px 9px;border-radius:20px;background:#f6d9e7;font-size:.86rem;font-weight:800}
@@ -61,7 +61,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .stars .earned {background:#ffdf91;color:#74430e;border-color:#e5b66c}
 .workshop {min-width:0}
 .factory {
-  height:clamp(230px,34vh,322px);position:relative;overflow:hidden;
+  height:clamp(259px,39vh,362px);position:relative;overflow:hidden;
   background-color:#ead8f6;
   background-image:linear-gradient(#fff5 1px,transparent 1px),linear-gradient(90deg,#fff5 1px,transparent 1px),radial-gradient(ellipse,#fff5f4,#e6cef3);
   background-size:30px 30px,30px 30px,auto;
@@ -72,7 +72,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 }
 #factory-status {color:#654d74;font-size:.84rem}
 .pipes {
-  position:absolute;left:8px;right:8px;top:42px;
+  position:absolute;left:8px;right:15%;top:42px;
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;pointer-events:none;
 }
 .pipe {display:flex;flex-direction:column;align-items:center;--tone:#aa82d3;--light:#ddb6f5}
@@ -103,14 +103,70 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .belt.rolling::before {animation:roll .48s ease both}
 @keyframes roll {to{background-position:86px 0}}
 .project {
-  position:absolute;z-index:1;bottom:21px;left:var(--pos,13%);width:min(31%,227px);height:auto;
+  position:absolute;z-index:1;bottom:21px;
+  left:clamp(min(11%,94px),var(--pos,13%),max(89%,calc(100% - 94px)));width:min(29%,251px);height:auto;
   transform:translateX(-50%);transition:left .44s ease,opacity .2s linear;
 }
 .project.delivered {opacity:0}
+.project.releasing {animation:cake-out .6s ease both}
+@keyframes cake-out {
+  0%,100% {transform:translateX(-50%)}
+  42% {transform:translate(-54%,-24px) scale(1.12)}
+  74% {transform:translate(-50%,2px) scale(.98)}
+}
+.dispatch {
+  position:absolute;right:1.1%;bottom:35px;width:14.7%;height:clamp(67px,9vw,106px);
+  display:grid;justify-items:center;align-items:start;isolation:isolate;
+  border:3px solid #aa7199;border-bottom:6px solid #87587f;border-radius:41% 41% 11px 11px;
+  background:linear-gradient(#5b3b70,#81558e 62%,#ca9abb);
+  box-shadow:inset 0 0 0 4px #f2b9d6,0 4px #58356955;
+}
+.dispatch::after {
+  content:"";position:absolute;left:6%;right:6%;bottom:-7px;height:12px;
+  border-radius:50%;z-index:-1;background:#ffd9e9;
+}
+.dispatch-label {
+  margin-top:4px;padding:2px 6px;border-radius:12px;background:#ffe2ef;
+  color:#64416a;font-size:clamp(.65rem,1vw,.85rem);font-weight:800;
+}
+.dispatch.open {
+  background:radial-gradient(ellipse at bottom,#fff0af,#9962a0 73%);
+  border-color:#e49ac7;box-shadow:inset 0 0 0 4px #ffd3df,0 0 15px #ffcda9;
+}
+.dispatch.open .dispatch-label {background:#fff2aa;color:#65422a}
+.burst {position:absolute;right:1.1%;bottom:54px;width:14.7%;z-index:2;pointer-events:none}
+.burst span {
+  position:absolute;left:50%;bottom:0;opacity:0;color:#fff5b2;
+  font-size:clamp(.86rem,2vw,1.65rem);text-shadow:0 1px 3px #824488;
+}
+.burst.play span {animation:spark .65s ease-out both}
+.burst span:nth-child(1) {--dx:-38px;--dy:-47px}
+.burst span:nth-child(2) {--dx:-18px;--dy:-65px;animation-delay:.03s}
+.burst span:nth-child(3) {--dx:12px;--dy:-63px;animation-delay:.06s}
+.burst span:nth-child(4) {--dx:25px;--dy:-34px;animation-delay:.08s}
+@keyframes spark {
+  0% {opacity:0;transform:translate(-50%,0) scale(.3)}
+  35% {opacity:1}
+  85% {opacity:1}
+  100% {opacity:0;transform:translate(calc(-50% + var(--dx)),var(--dy)) scale(1)}
+}
+.ingredient {
+  width:clamp(49px,8vw,84px);height:auto;position:absolute;z-index:3;pointer-events:none;
+  left:var(--fall-x,12%);top:var(--fall-y,110px);opacity:0;
+}
+.ingredient.falling {animation:fall .4s .19s ease-in both}
+@keyframes fall {
+  0% {opacity:0;transform:translate(-50%,-60%) scale(.6)}
+  21% {opacity:1}
+  75% {opacity:1}
+  100% {opacity:0;transform:translate(-50%,var(--fall-distance,42px)) scale(.85)}
+}
+.scene.arrived .hero {animation:receive .36s ease both}
+@keyframes receive {45%{transform:translateY(-5px) scale(1.025)}}
 .controls {padding:10px 8px 11px}
-.options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-right:14.4%}
 .group {
-  --group:#f3e2fb;display:grid;grid-template-rows:minmax(33px,auto) repeat(3,minmax(53px,auto));gap:5px;
+  --group:#f3e2fb;display:grid;grid-template-rows:minmax(33px,auto) repeat(4,minmax(48px,auto));gap:5px;
 }
 .group:nth-child(2) {--group:#fbe9cb}
 .group:nth-child(3) {--group:#f9e0eb}
@@ -142,14 +198,13 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 }
 .primary:hover {background:#764ba3}
 .primary:disabled {color:#6d5875;background:#ebdeed;box-shadow:none}
-.footer {text-align:right;margin-top:10px}
-.download {font-size:.83rem}
 dialog {width:min(460px,calc(100% - 24px));background:#fff9ee;color:#3a2947;border:0;border-radius:19px;padding:18px}
 dialog::backdrop {background:#251b31db}
 dialog ol {padding-left:21px;line-height:1.44}
 @media(max-width:830px) {
   .shell {padding:13px}
   main {grid-template-columns:minmax(178px,.83fr) minmax(0,2.4fr);gap:9px}
+  .options {padding-right:0}
   .choice {grid-template-columns:1fr;gap:1px}
   .choice canvas {width:min(100%,63px)}
   .order {padding:10px}
@@ -165,7 +220,7 @@ dialog ol {padding-left:21px;line-height:1.44}
   .wish p {font-size:.79rem}
   .stars {margin:1px 0 0}
   .stars span {width:21px;height:21px;font-size:.8rem;border-radius:5px}
-  .factory {height:194px}
+  .factory {height:217px}
   .factory-head {height:35px}
   .pipes {top:35px}
   .shaft {height:27px;width:15px}
@@ -174,7 +229,10 @@ dialog ol {padding-left:21px;line-height:1.44}
   .nozzle::after {height:6px;bottom:-7px;width:18px}
   .belt {height:45px;bottom:10px}
   .belt::before {height:27px}
-  .project {width:min(34%,170px);bottom:11px}
+  .project {width:min(34%,170px);bottom:11px;left:clamp(min(13%,64px),var(--pos,13%),max(87%,calc(100% - 64px)))}
+  .dispatch {height:62px;bottom:24px}
+  .dispatch-label {font-size:.62rem;padding-inline:3px}
+  .ingredient {width:43px}
   .choice {font-size:.73rem}
   .choice canvas {width:min(100%,54px)}
   .controls {padding:7px 5px}
@@ -209,11 +267,14 @@ dialog ol {padding-left:21px;line-height:1.44}
       <div class="stars" id="stars" role="img"></div>
     </section>
     <section class="card workshop" aria-label="Цех">
-      <div class="factory">
+      <div class="factory" id="factory">
         <div class="factory-head">Конвейер <span id="factory-status"></span></div>
         <div class="pipes" id="pipes" aria-hidden="true"></div>
         <div class="belt" id="belt" aria-hidden="true"></div>
+        <div class="dispatch" id="dispatch" aria-hidden="true"><span class="dispatch-label">Выдача</span></div>
         <canvas class="project" id="project" width="300" height="179" role="img"></canvas>
+        <canvas class="ingredient" id="ingredient" width="110" height="58" aria-hidden="true"></canvas>
+        <div class="burst" id="burst" aria-hidden="true"><span>✦</span><span>✦</span><span>✧</span><span>✦</span></div>
       </div>
       <div class="controls">
         <div class="options" id="options"></div>
@@ -224,7 +285,6 @@ dialog ol {padding-left:21px;line-height:1.44}
       </div>
     </section>
   </main>
-  <div class="footer"><button class="download" id="download" type="button">Скачать index.html для GitHub</button></div>
   <dialog id="help" aria-labelledby="rules-title">
     <h2 id="rules-title">Как играть</h2>
     <ol>
@@ -237,13 +297,12 @@ dialog ol {padding-left:21px;line-height:1.44}
 </div>
 <script>
 "use strict";
-const source="<!doctype html>\n"+document.documentElement.outerHTML;
 const $=id=>document.getElementById(id);
 const groups=[
-  {title:"Форма",sign:"◇",labels:["Круг","Квадрат","Сердце"]},
-  {title:"Цвет коржа",sign:"≋",labels:["Жёлтый","Тёмный","Розовый"]},
-  {title:"Подливка",sign:"●",labels:["Шоколад","Клубника","Лимон"]},
-  {title:"Украшение",sign:"✿",labels:["Цветок","Сердечко","Звезда"]}
+  {title:"Форма",sign:"◇",labels:["Круг","Квадрат","Сердце","Ромб"]},
+  {title:"Цвет коржа",sign:"≋",labels:["Жёлтый","Тёмный","Розовый","Салатовый"]},
+  {title:"Подливка",sign:"●",labels:["Шоколад","Клубника","Лимон","Голубая"]},
+  {title:"Украшение",sign:"✿",labels:["Цветок","Сердечко","Звезда","Бантик"]}
 ];
 const heroes=[
   {name:"Тигр Марк",fur:"#eb9653",light:"#ffd17b",face:"#ffe7bb",shirt:"#72beac"},
@@ -257,17 +316,22 @@ const orders=[
   [2,[2,1,0,0]],
   [3,[1,0,0,2]],
   [0,[2,2,2,1]],
-  [1,[0,1,1,0]]
+  [1,[0,1,1,0]],
+  [2,[3,3,3,3]],
+  [3,[3,0,3,2]]
 ];
-const sponge=[["#ffdd91","#d59847"],["#bc826a","#693d36"],["#f5a5c0","#c46089"]];
-const syrup=[["#ae7764","#663930"],["#ff9da3","#d33d6b"],["#fff1a0","#e7ab42"]];
-const centers=[13,37.5,62.5,87];
+const sponge=[["#ffdd91","#d59847"],["#bc826a","#693d36"],["#f5a5c0","#c46089"],["#e4fb9f","#8ab854"]];
+const syrup=[["#ae7764","#663930"],["#ff9da3","#d33d6b"],["#fff1a0","#e7ab42"],["#bef2ff","#449ad3"]];
+const centers=[11.8,32.6,53.9,75.5];
+const exitPosition=91.3;
 const panels=[];
 const pipes=[];
 const stars=[];
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let current=0;
 let picks=[null,null,null,null];
+let paintedPicks=picks.slice();
+let ingredientTimer;
 let errors=[];
 let selected=0;
 let position=centers[0];
@@ -295,6 +359,15 @@ function outline(c,shape,x,y,w,h){
     c.bezierCurveTo(x-w,y-h*1.45,x-w*.24,y-h*1.39,x,y-h*.62);
     c.bezierCurveTo(x+w*.24,y-h*1.39,x+w,y-h*1.45,x+w,y-h*.39);
     c.bezierCurveTo(x+w,y+h*.05,x+w*.74,y+h*.62,x,y+h*1.25);
+  }else if(shape===3){
+    c.moveTo(x-w*.10,y-h*.94);
+    c.quadraticCurveTo(x,y-h*1.09,x+w*.10,y-h*.94);
+    c.lineTo(x+w*.94,y-h*.11);
+    c.quadraticCurveTo(x+w*1.06,y,x+w*.94,y+h*.11);
+    c.lineTo(x+w*.10,y+h*.94);
+    c.quadraticCurveTo(x,y+h*1.09,x-w*.10,y+h*.94);
+    c.lineTo(x-w*.94,y+h*.11);
+    c.quadraticCurveTo(x-w*1.06,y,x-w*.94,y-h*.11);
   }else{
     c.ellipse(x,y,w,h,0,0,Math.PI*2);
   }
@@ -316,7 +389,8 @@ function spongeLayer(c,kind,type){
   for(let i=0;i<15;i++){
     const x=((i*31)%101)-50;
     const y=13+((i*9)%15);
-    if(kind!==2||Math.abs(x)<38) oval(c,x,y,1.25,1,dark+"85");
+    const isVisible=kind===3?y<19+25*(1-Math.abs(x/64)):kind!==2||Math.abs(x)<38;
+    if(isVisible)oval(c,x,y,1.25,1,dark+"85");
   }
 }
 function glaze(c,kind,type,y=-28){
@@ -326,7 +400,10 @@ function glaze(c,kind,type,y=-28){
   for(let i=0;i<7;i++){
     const x=(i-3)*17;
     const ratio=x/66;
-    const rim=kind===1?1:kind===2?1.25-Math.abs(ratio)*1.3:Math.sqrt(1-ratio*ratio);
+    const frontRims=[
+      Math.sqrt(1-ratio*ratio),1,1.25-Math.abs(ratio)*1.3,1-Math.abs(ratio)
+    ];
+    const rim=frontRims[kind];
     const start=y+26*rim+4;
     c.beginPath();
     c.moveTo(x-5,start-1);
@@ -350,7 +427,7 @@ function ornament(c,type,x,y,scale=1){
     c.bezierCurveTo(14,-22,31,-4,0,13);
     c.fillStyle=gradient(c,-17,32,"#ffc0d8","#de6894");c.fill();
     oval(c,-8,-7,3.5,2,"#ffe7f1",-.4);
-  }else{
+  }else if(type===2){
     c.beginPath();
     for(let i=0;i<10;i++){
       const angle=-Math.PI/2+i*Math.PI/5;
@@ -360,6 +437,20 @@ function ornament(c,type,x,y,scale=1){
     }
     c.closePath();c.fillStyle=gradient(c,-19,36,"#fff09e","#ec9b40");c.fill();
     oval(c,-3,-5,3,2,"#fff7c8");
+  }else{
+    c.fillStyle="#8e62bd";
+    for(const direction of [-1,1]){
+      c.beginPath();
+      c.moveTo(0,0);
+      c.lineTo(direction*19,11);
+      c.lineTo(direction*12,12);
+      c.lineTo(direction*10,17);
+      c.closePath();
+      c.fill();
+      oval(c,direction*10,-3,12,7,gradient(c,-10,15,"#edceff","#a777cf"),-direction*.35);
+    }
+    oval(c,0,-2,5,5,"#d7a8f0");
+    oval(c,-1,-4,2,1.5,"#f5dfff");
   }
   c.restore();
 }
@@ -445,15 +536,18 @@ function drawCanvases(hero,recipe,done){
   const p=$("project");
   const pc=p.getContext("2d");
   pc.clearRect(0,0,p.width,p.height);
-  cake(pc,picks,150,100,1.32);
+  cake(pc,paintedPicks,150,100,1.32);
   p.style.setProperty("--pos",position+"%");
   p.classList.toggle("delivered",done);
+  p.classList.toggle("releasing",phase==="release");
   p.setAttribute("aria-label",picks.every(x=>x===null)?"Пустая подставка":"Торт на ленте: "+recipeLabel(picks));
   drawHero(hero,recipe,done);
   $("hero").setAttribute("aria-label",heroes[hero].name+(done?" держит торт":" ждёт торт"));
 }
 function icon(canvas,group,index){
   const c=canvas.getContext("2d");
+  c.setTransform(1,0,0,1,0,0);
+  c.clearRect(0,0,canvas.width,canvas.height);
   c.translate(55,29);c.scale(.52,.52);
   if(group===0)mold(c,index,0);
   else if(group===1){c.translate(0,-5);spongeLayer(c,0,index)}
@@ -490,8 +584,11 @@ function render(){
     });
   });
   $("action").textContent=done?(count===orders.length?"Играть ещё":"Следующий заказ"):"Проверить торт";
-  $("action").disabled=phase==="send"||(phase==="build"&&picks.includes(null));
-  $("factory-status").textContent=done?"Торт у героя":phase==="send"?"Везём торт герою":groups[selected].title;
+  $("action").disabled=!done&&(phase!=="build"||picks.includes(null));
+  $("dispatch").classList.toggle("open",phase==="release");
+  $("burst").classList.toggle("play",phase==="release");
+  const status={done:"Торт у героя",send:"Торт едет к выдаче",release:"Торт готов!"};
+  $("factory-status").textContent=status[phase]??groups[selected].title;
 }
 function roll(x){
   position=x;
@@ -499,12 +596,41 @@ function roll(x){
   void $("belt").offsetWidth;
   $("belt").classList.add("rolling");
 }
+function finishIngredient(){
+  clearTimeout(ingredientTimer);
+  paintedPicks=picks.slice();
+  $("ingredient").classList.remove("falling");
+}
+function showIngredient(group,choice){
+  if(reduced.matches){
+    paintedPicks=picks.slice();
+    return;
+  }
+  const item=$("ingredient");
+  const factory=$("factory").getBoundingClientRect();
+  const nozzle=pipes[group].lastElementChild.getBoundingClientRect();
+  const origin=nozzle.bottom-factory.top+8;
+  const distance=Math.max(28,factory.height-origin-94);
+  icon(item,group,choice);
+  item.style.setProperty("--fall-x",centers[group]+"%");
+  item.style.setProperty("--fall-y",origin+"px");
+  item.style.setProperty("--fall-distance",distance+"px");
+  item.classList.remove("falling");
+  void item.offsetWidth;
+  item.classList.add("falling");
+  ingredientTimer=setTimeout(()=>{
+    paintedPicks=picks.slice();
+    drawCanvases(...orders[current],false);
+  },550);
+}
 function choose(group,choice){
   if(phase!=="build")return;
+  finishIngredient();
   selected=group;
   picks[group]=choice;
   errors=errors.filter(index=>index!==group);
   roll(centers[group]);
+  showIngredient(group,choice);
   if(!reduced.matches&&pipes[group].animate){
     pipes[group].animate([
       {transform:"translateY(0)"},{transform:"translateY(10px)"},{transform:"translateY(0)"}
@@ -516,6 +642,7 @@ function choose(group,choice){
 function start(index){
   clearTimeout(timer);
   current=index;selected=0;picks=[null,null,null,null];errors=[];position=centers[0];phase="build";
+  finishIngredient();
   feedback("Собери торт по образцу.");
   $("scene").classList.remove("enter");
   void $("scene").offsetWidth;
@@ -529,6 +656,7 @@ function check(){
     return;
   }
   if(phase!=="build"||picks.includes(null))return;
+  finishIngredient();
   errors=orders[current][1].flatMap((piece,index)=>piece===picks[index]?[]:[index]);
   if(errors.length){
     selected=errors[0];
@@ -539,15 +667,21 @@ function check(){
     return;
   }
   phase="send";
-  roll(113);
-  feedback("Торт едет к герою.");
+  roll(exitPosition);
+  feedback("Торт едет к выдаче.");
   render();
   timer=setTimeout(()=>{
-    phase="done";
-    feedback(current===orders.length-1?"Все торты доставлены!":"Герой получил свой торт!","good");
+    phase="release";
+    feedback("Торт готов!");
     render();
-    $("action").focus({preventScroll:true});
-  },reduced.matches?0:465);
+    timer=setTimeout(deliver,reduced.matches?0:680);
+  },reduced.matches?0:455);
+}
+function deliver(){
+  phase="done";
+  feedback(current===orders.length-1?"Все торты доставлены!":"Герой получил свой торт!","good");
+  render();
+  $("action").focus({preventScroll:true});
 }
 groups.forEach((group,index)=>{
   const pipe=document.createElement("div");
@@ -599,17 +733,11 @@ $("full").addEventListener("click",async()=>{
     if(document.fullscreenElement)await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   }catch{
-    feedback("Во весь экран игру можно открыть из скачанного файла.");
+    feedback("Полноэкранный режим недоступен в этом окне.");
   }
 });
 document.addEventListener("fullscreenchange",()=>{
   $("full").textContent=document.fullscreenElement?"Выйти из полного экрана":"Во весь экран";
-});
-$("download").addEventListener("click",()=>{
-  const url=URL.createObjectURL(new Blob([source],{type:"text/html;charset=utf-8"}));
-  const link=document.createElement("a");
-  link.href=url;link.download="index.html";document.body.append(link);link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
 });
 start(0);
 </script>
