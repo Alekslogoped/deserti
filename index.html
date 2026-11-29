@@ -305,7 +305,7 @@ dialog ol {padding-left:21px;line-height:1.44}
             <div class="wish" id="wish">
               <canvas id="sample" width="230" height="126" role="img"></canvas>
             </div>
-            <canvas class="hero" id="hero" width="250" height="218" role="img"></canvas>
+            <canvas class="hero" id="hero" width="250" height="314" role="img"></canvas>
             <button class="primary next-order" id="next-order" type="button" hidden>Следующий заказ</button>
           </div>
           <div class="pipes" id="pipes" aria-hidden="true"></div>
@@ -346,6 +346,13 @@ const heroes=[
   {name:"Крот Артур",fur:"#797187",light:"#a79bb0",face:"#e9c9cd",shirt:"#9da9e0"},
   {name:"Барсук Аркадий",fur:"#777684",light:"#aca9b5",face:"#f2e7e8",shirt:"#e7ab72"}
 ];
+const heroArt=[
+  {file:"hero-tiger.webp",feet:.966,hands:.565,plateCenter:.51,plateWidth:.49},
+  {file:"hero-monkey.webp",feet:.973,hands:.586,plateCenter:.502,plateWidth:.47},
+  {file:"hero-mole.webp",feet:.955,hands:.589,plateCenter:.515,plateWidth:.49},
+  {file:"hero-badger.webp",feet:.948,hands:.585,plateCenter:.502,plateWidth:.50}
+];
+const heroPictures=heroArt.map(()=>new Image());
 const orders=[
   [0,[0,0,1,1]],
   [1,[1,2,2,2]],
@@ -509,8 +516,24 @@ function drawHero(heroIndex,recipe,done){
   const c=canvas.getContext("2d");
   const h=heroes[heroIndex];
   c.clearRect(0,0,canvas.width,canvas.height);
+  const picture=heroPictures[heroIndex];
+  if(picture.naturalWidth&&picture.naturalHeight){
+    const art=heroArt[heroIndex];
+    const floor=canvas.height-8;
+    const height=canvas.height-16;
+    const width=height*picture.naturalWidth/picture.naturalHeight;
+    const x=(canvas.width-width)/2;
+    const y=floor-height*art.feet;
+    oval(c,canvas.width/2,floor+1,width*.29,5,"#74427033");
+    c.drawImage(picture,x,y,width,height);
+    if(done){
+      const scale=width*art.plateWidth/164;
+      cake(c,recipe,x+width*art.plateCenter,y+height*art.hands-44*scale,scale);
+    }
+    return;
+  }
   c.save();
-  c.translate(-35,-134);
+  c.translate(-35,canvas.height-352);
   oval(c,160,329,91,11,"#ad69932a");
   oval(c,160,299,78,40,h.shirt);
   oval(c,160,284,50,18,"#ffffff22");
@@ -766,6 +789,13 @@ groups.forEach((group,index)=>{
   });
   panels.push({box,title,buttons});
   $("options").append(box);
+});
+heroPictures.forEach((picture,index)=>{
+  picture.addEventListener("load",()=>{
+    const [hero,recipe]=orders[current];
+    if(hero===index)drawHero(hero,recipe,phase==="done");
+  },{once:true});
+  picture.src="art/"+heroArt[index].file;
 });
 document.querySelectorAll("[data-art]").forEach(art=>{
   art.addEventListener("load",()=>{
