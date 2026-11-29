@@ -17,14 +17,14 @@ button {font:inherit;cursor:pointer;touch-action:manipulation}
 button:disabled {cursor:default}
 button:focus-visible {outline:3px solid #bc5288;outline-offset:2px}
 [hidden] {display:none!important}
-.shell {max-width:1460px;margin:auto;padding:clamp(12px,3vh,36px) 20px 18px}
+.shell {max-width:1740px;margin:auto;padding:clamp(12px,2.8vh,34px) 18px 18px}
 header,.tools,.check-row {display:flex;align-items:center;gap:8px}
 header {justify-content:space-between;color:#fff6f7;margin-bottom:15px}
 h1 {font-size:clamp(1.6rem,4vw,2.45rem);letter-spacing:-.04em;margin:0}
 .tools {flex-wrap:wrap}
 .tool {color:white;background:#ffffff16;border:1px solid #ffffff40;border-radius:11px;padding:8px 11px;font-weight:700}
 .tool:hover {background:#ffffff2d}
-main {display:grid;grid-template-columns:minmax(225px,.84fr) minmax(0,2.9fr);gap:13px}
+main {display:grid;grid-template-columns:clamp(235px,21vw,330px) minmax(0,1fr);gap:13px}
 .card {background:#fff9ed;border-radius:23px;overflow:hidden;box-shadow:0 10px 30px #1d102244}
 .order {padding:15px;background:#fff1ee}
 .counter {display:inline-block;margin:0;padding:4px 9px;border-radius:20px;background:#f6d9e7;font-size:.86rem;font-weight:800}
@@ -59,12 +59,16 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   border-radius:8px;background:#f6dce7;color:#926887;border:1px solid #eac2d4;
 }
 .stars .earned {background:#ffdf91;color:#74430e;border-color:#e5b66c}
-.workshop {min-width:0}
+.workshop {min-width:0;container-type:inline-size}
 .factory {
-  --belt-bottom:15px;--belt-height:clamp(52px,6.25vw,84px);
-  --deck:calc(var(--belt-bottom) + var(--belt-height) * .8);
-  --plate-offset:clamp(8px,1.4vw,18px);
-  height:clamp(298px,43vh,390px);position:relative;overflow:hidden;
+  --factory-header:42px;
+  --pipe-height:clamp(112px,13cqw,176px);
+  --belt-inset:clamp(6px,1.1cqw,16px);
+  --belt-bottom:clamp(10px,1.65cqw,22px);
+  --belt-height:calc((100cqw - 2 * var(--belt-inset)) * 224 / 1560);
+  --deck:calc(var(--belt-bottom) + var(--belt-height) * .83);
+  --plate-offset:clamp(8px,1.7cqw,18px);
+  height:clamp(376px,45cqw,620px);position:relative;overflow:hidden;
   background-color:#ead8f6;
   background-image:linear-gradient(#fff5 1px,transparent 1px),linear-gradient(90deg,#fff5 1px,transparent 1px),radial-gradient(ellipse,#fff5f4,#e6cef3);
   background-size:30px 30px,30px 30px,auto;
@@ -75,16 +79,16 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 }
 .factory-head {
   position:relative;
-  height:42px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  height:var(--factory-header);display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:0 13px;background:#f9edf9;border-bottom:1px solid #ddbee7;font-weight:800;
 }
 #factory-status {color:#654d74;font-size:.84rem}
 .pipes {
-  position:absolute;left:8px;right:15%;top:42px;
+  position:absolute;left:8px;right:15%;top:var(--factory-header);
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;pointer-events:none;
 }
-.pipes:has(.has-art) {top:60px}
 .pipe {position:relative;display:flex;flex-direction:column;align-items:center;--tone:#aa82d3;--light:#ddb6f5}
+.pipe.has-art {height:var(--pipe-height)}
 .pipe:nth-child(2) {--tone:#dc945d;--light:#ffd79d}
 .pipe:nth-child(3) {--tone:#d47aa7;--light:#f8b6d0}
 .pipe:nth-child(4) {--tone:#62ad92;--light:#b1e8ce}
@@ -98,13 +102,14 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .nozzle::after {content:"";width:26px;height:9px;position:absolute;bottom:-10px;border:2px solid #886695;border-radius:0 0 10px 10px;background:var(--tone)}
 .pipe.active .nozzle {filter:drop-shadow(0 5px 8px #73429d50);outline:2px solid #fffbab;outline-offset:2px}
 .pipe-art {
-  position:absolute;bottom:-6px;left:0;width:100%;height:clamp(90px,10vw,120px);
-  object-fit:contain;object-position:center bottom;
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;object-position:center top;
 }
 .pipe.has-art .shaft,.pipe.has-art .nozzle {visibility:hidden}
 .pipe.active .pipe-art {filter:drop-shadow(0 3px 4px #744aa279)}
 .belt {
-  position:absolute;bottom:var(--belt-bottom);left:0;right:0;height:var(--belt-height);border-block:2px solid #63477d;
+  position:absolute;bottom:var(--belt-bottom);left:var(--belt-inset);right:var(--belt-inset);
+  aspect-ratio:1560 / 224;border-block:2px solid #63477d;
   background:#5b3f70;box-shadow:0 7px #c0a5d2;overflow:hidden;
 }
 .belt::before {
@@ -115,7 +120,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   display:block;content:"";height:16px;
   background:radial-gradient(circle at 14px 7px,#d3b7e9 0 2px,#8f6bac 3px 5px,transparent 6px) 0 0/43px 16px repeat-x;
 }
-.belt-art {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.belt-art {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .belt.has-art {border:0;box-shadow:none;background:none}
 .belt.has-art::before,.belt.has-art::after {display:none}
 .belt.has-art.rolling::before {
@@ -224,6 +229,10 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 dialog {width:min(460px,calc(100% - 24px));background:#fff9ee;color:#3a2947;border:0;border-radius:19px;padding:18px}
 dialog::backdrop {background:#251b31db}
 dialog ol {padding-left:21px;line-height:1.44}
+@media (min-width:831px) and (max-height:810px) {
+  .factory {--pipe-height:clamp(104px,11cqw,156px);height:clamp(352px,40cqw,540px)}
+  .group {grid-template-rows:minmax(31px,auto) repeat(4,minmax(41px,auto))}
+}
 @media(max-width:830px) {
   .shell {padding:13px}
   main {grid-template-columns:minmax(178px,.83fr) minmax(0,2.4fr);gap:9px}
@@ -243,15 +252,14 @@ dialog ol {padding-left:21px;line-height:1.44}
   .wish p {font-size:.79rem}
   .stars {margin:1px 0 0}
   .stars span {width:21px;height:21px;font-size:.8rem;border-radius:5px}
-  .factory {--belt-bottom:10px;--belt-height:44px;--plate-offset:10px;height:242px}
-  .factory-head {height:35px}
-  .pipes {top:35px}
-  .pipes:has(.has-art) {top:49px}
+  .factory {
+    --factory-header:35px;--pipe-height:clamp(86px,23cqw,112px);
+    --plate-offset:clamp(7px,2.3cqw,12px);height:clamp(272px,76cqw,355px);
+  }
   .shaft {height:27px;width:15px}
   .nozzle {height:36px;border-radius:13px}
   .nozzle span {font-size:.95rem}
   .nozzle::after {height:6px;bottom:-7px;width:18px}
-  .pipe-art {height:76px;bottom:-4px}
   .belt::before {height:27px}
   .project {width:min(34%,170px);left:clamp(min(13%,64px),var(--pos,13%),max(87%,calc(100% - 64px)))}
   .dispatch {height:61px}
@@ -295,7 +303,7 @@ dialog ol {padding-left:21px;line-height:1.44}
         <img class="factory-art" data-art="factory-wall.webp" alt="" hidden>
         <div class="factory-head">Конвейер <span id="factory-status"></span></div>
         <div class="pipes" id="pipes" aria-hidden="true"></div>
-        <div class="belt" id="belt" aria-hidden="true"><img class="belt-art" data-art="conveyor.webp" alt="" hidden></div>
+        <div class="belt" id="belt" aria-hidden="true"><img class="belt-art" data-art="conveyor.webp" width="1560" height="224" alt="" hidden></div>
         <div class="dispatch" id="dispatch" aria-hidden="true"><span class="dispatch-label">Выдача</span></div>
         <canvas class="project" id="project" width="300" height="179" role="img"></canvas>
         <canvas class="ingredient" id="ingredient" width="110" height="58" aria-hidden="true"></canvas>
@@ -641,7 +649,7 @@ function showIngredient(group,choice){
   const origin=nozzle.bottom-factory.top+3;
   const distance=Math.max(18,landing-origin-9);
   icon(item,group,choice);
-  item.style.setProperty("--fall-x",centers[group]+"%");
+  item.style.setProperty("--fall-x",(nozzle.left+nozzle.width/2-factory.left)+"px");
   item.style.setProperty("--fall-y",origin+"px");
   item.style.setProperty("--fall-distance",distance+"px");
   item.classList.remove("falling");
