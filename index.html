@@ -20,7 +20,7 @@ button:focus-visible {outline:3px solid #bc5288;outline-offset:2px}
 [hidden] {display:none!important}
 .shell {height:100vh;height:100dvh;max-width:1740px;margin:auto;padding:clamp(6px,1.45vmin,16px)}
 main {height:100%;display:grid;grid-template-rows:minmax(0,1fr)}
-.card {background:#fff9ed;border-radius:23px;overflow:hidden;box-shadow:0 10px 30px #1d102244}
+.card {border-radius:23px;overflow:hidden;box-shadow:0 10px 30px #1d102244}
 .counter {
   flex:none;margin:0;padding:4px 9px;border-radius:20px;background:#fdf1f9;
   color:#593768;font-size:.84rem;font-weight:800;white-space:nowrap;
@@ -49,13 +49,14 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .wish canvas {display:block;width:100%;height:auto}
 .scene.enter .wish {animation:thought .34s .24s ease-out both}
 @keyframes thought {from{opacity:0;transform:translateY(8px) scale(.84)}to{opacity:1;transform:translateY(0) scale(1)}}
-.workshop {min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) clamp(105px,29dvh,260px)}
-.factory {
-  min-height:0;min-width:0;container-type:size;position:relative;overflow:hidden;
+.workshop {
+  min-width:0;min-height:0;position:relative;isolation:isolate;
+  display:grid;grid-template-rows:minmax(0,1fr) clamp(105px,29dvh,260px);
   background-color:#ead8f6;
   background-image:linear-gradient(#fff5 1px,transparent 1px),linear-gradient(90deg,#fff5 1px,transparent 1px),radial-gradient(ellipse,#fff5f4,#e6cef3);
   background-size:30px 30px,30px 30px,auto;
 }
+.factory {min-height:0;min-width:0;container-type:size;position:relative;overflow:hidden}
 .machine-stage {
   --controls-top:clamp(42px,8cqh,54px);
   --pipe-height:clamp(70px,35cqh,252px);
@@ -72,8 +73,8 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   position:absolute;inset:0;
 }
 .factory-art {
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 56%;
-  pointer-events:none;
+  position:absolute;inset:0;z-index:-1;width:100%;height:100%;
+  object-fit:cover;object-position:50% 56%;pointer-events:none;
 }
 .field-bar {
   position:absolute;inset:0 0 auto;z-index:4;min-height:var(--controls-top);
@@ -200,31 +201,32 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 }
 .scene.arrived .hero {animation:receive .36s ease both}
 @keyframes receive {45%{transform:translateY(-5px) scale(1.025)}}
-.controls {min-height:0;padding:6px 8px 8px}
+.controls {position:relative;min-height:0;padding:6px 8px 8px}
 .options {
   height:100%;width:min(76%,680px);margin-inline:auto;
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
 }
 .group {
-  --group:#f3e2fb;min-height:0;display:grid;grid-template-rows:minmax(15px,.6fr) repeat(4,minmax(0,1fr));gap:4px;
+  --group:#f3e2fbc2;min-height:0;display:grid;grid-template-rows:minmax(15px,.6fr) repeat(4,minmax(0,1fr));gap:4px;
 }
-.group:nth-child(2) {--group:#fbe9cb}
-.group:nth-child(3) {--group:#f9e0eb}
-.group:nth-child(4) {--group:#dbf3e8}
+.group:nth-child(2) {--group:#fbe9cbc2}
+.group:nth-child(3) {--group:#f9e0ebc2}
+.group:nth-child(4) {--group:#dbf3e8c2}
 .group h3 {
   margin:0;display:grid;place-items:center;text-align:center;padding:4px 2px;
-  background:var(--group);border:1px solid #d9c3df;border-radius:9px;
+  background:var(--group);border:1px solid #fff7f8c4;border-radius:9px;box-shadow:0 1px 3px #65407c28;
   font-size:clamp(.72rem,1.55vw,.95rem);line-height:1.05;
 }
 .group.active h3 {outline:2px solid #9560b5;outline-offset:-1px}
-.group.wrong h3 {background:#ffe1e4;outline:2px solid #c06d88;outline-offset:-1px;color:#833049}
+.group.wrong h3 {background:#ffe1e4dd;outline:2px solid #c06d88;outline-offset:-1px;color:#833049}
 .choice {
   display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;
   min-width:0;min-height:0;padding:2px 4px;
-  background:linear-gradient(#fffdf8,#fff1e8);border:1px solid #ead0ce;border-radius:10px;
+  background:linear-gradient(152deg,#fffcf8a1,#f9eafa75);border:1px solid #fff9f9b3;border-radius:10px;
+  box-shadow:0 2px 4px #62387122;
 }
-.choice canvas {display:block;width:min(100%,108px);height:100%;object-fit:contain;pointer-events:none}
-.choice:hover:not(:disabled) {border-color:#af78c1}
+.choice canvas {display:block;width:min(100%,108px);height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #62387130)}
+.choice:hover:not(:disabled) {border-color:#a76fb8;background:#fff6edb5}
 .choice[aria-pressed="true"] {border-color:#9060b6;background:var(--group);box-shadow:inset 0 0 0 1px #9060b6}
 .feedback {
   min-width:0;margin:0;padding:5px 8px;border-radius:8px;background:#fff7edee;
@@ -285,8 +287,8 @@ dialog ol {padding-left:21px;line-height:1.44}
 <div class="shell">
   <main>
     <section class="card workshop" aria-label="Цех">
+      <img class="factory-art" data-art="factory-wall.webp" alt="" hidden>
       <div class="factory" id="factory">
-        <img class="factory-art" data-art="factory-wall.webp" alt="" hidden>
         <div class="machine-stage">
           <div class="field-bar">
             <div class="field-status">
