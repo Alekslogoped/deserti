@@ -55,18 +55,26 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .scene.arrived .wish {padding:9px 2px}
 .stars {display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .stars span {
-  width:29px;height:28px;display:grid;place-items:center;
+  width:27px;height:28px;display:grid;place-items:center;
   border-radius:8px;background:#f6dce7;color:#926887;border:1px solid #eac2d4;
 }
 .stars .earned {background:#ffdf91;color:#74430e;border-color:#e5b66c}
 .workshop {min-width:0}
 .factory {
-  height:clamp(259px,39vh,362px);position:relative;overflow:hidden;
+  --belt-bottom:15px;--belt-height:clamp(52px,6.25vw,84px);
+  --deck:calc(var(--belt-bottom) + var(--belt-height) * .8);
+  --plate-offset:clamp(8px,1.4vw,18px);
+  height:clamp(298px,43vh,390px);position:relative;overflow:hidden;
   background-color:#ead8f6;
   background-image:linear-gradient(#fff5 1px,transparent 1px),linear-gradient(90deg,#fff5 1px,transparent 1px),radial-gradient(ellipse,#fff5f4,#e6cef3);
   background-size:30px 30px,30px 30px,auto;
 }
+.factory-art {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 56%;
+  pointer-events:none;
+}
 .factory-head {
+  position:relative;
   height:42px;display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:0 13px;background:#f9edf9;border-bottom:1px solid #ddbee7;font-weight:800;
 }
@@ -75,7 +83,8 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   position:absolute;left:8px;right:15%;top:42px;
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;pointer-events:none;
 }
-.pipe {display:flex;flex-direction:column;align-items:center;--tone:#aa82d3;--light:#ddb6f5}
+.pipes:has(.has-art) {top:60px}
+.pipe {position:relative;display:flex;flex-direction:column;align-items:center;--tone:#aa82d3;--light:#ddb6f5}
 .pipe:nth-child(2) {--tone:#dc945d;--light:#ffd79d}
 .pipe:nth-child(3) {--tone:#d47aa7;--light:#f8b6d0}
 .pipe:nth-child(4) {--tone:#62ad92;--light:#b1e8ce}
@@ -88,8 +97,14 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .nozzle span {background:#fff9;color:#644572;border-radius:8px;padding:1px 7px;font-weight:900;font-size:1.18rem}
 .nozzle::after {content:"";width:26px;height:9px;position:absolute;bottom:-10px;border:2px solid #886695;border-radius:0 0 10px 10px;background:var(--tone)}
 .pipe.active .nozzle {filter:drop-shadow(0 5px 8px #73429d50);outline:2px solid #fffbab;outline-offset:2px}
+.pipe-art {
+  position:absolute;bottom:-6px;left:0;width:100%;height:clamp(90px,10vw,120px);
+  object-fit:contain;object-position:center bottom;
+}
+.pipe.has-art .shaft,.pipe.has-art .nozzle {visibility:hidden}
+.pipe.active .pipe-art {filter:drop-shadow(0 3px 4px #744aa279)}
 .belt {
-  position:absolute;bottom:17px;left:0;right:0;height:57px;border-block:2px solid #63477d;
+  position:absolute;bottom:var(--belt-bottom);left:0;right:0;height:var(--belt-height);border-block:2px solid #63477d;
   background:#5b3f70;box-shadow:0 7px #c0a5d2;overflow:hidden;
 }
 .belt::before {
@@ -100,10 +115,18 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   display:block;content:"";height:16px;
   background:radial-gradient(circle at 14px 7px,#d3b7e9 0 2px,#8f6bac 3px 5px,transparent 6px) 0 0/43px 16px repeat-x;
 }
+.belt-art {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.belt.has-art {border:0;box-shadow:none;background:none}
+.belt.has-art::before,.belt.has-art::after {display:none}
+.belt.has-art.rolling::before {
+  display:block;position:absolute;z-index:1;top:8%;left:5%;right:5%;height:21%;
+  background:repeating-linear-gradient(118deg,transparent 0 37px,#f9f0ff42 37px 40px,transparent 40px 62px);
+  border-radius:9px;
+}
 .belt.rolling::before {animation:roll .48s ease both}
 @keyframes roll {to{background-position:86px 0}}
 .project {
-  position:absolute;z-index:1;bottom:21px;
+  position:absolute;z-index:1;bottom:calc(var(--deck) - var(--plate-offset));
   left:clamp(min(11%,94px),var(--pos,13%),max(89%,calc(100% - 94px)));width:min(29%,251px);height:auto;
   transform:translateX(-50%);transition:left .44s ease,opacity .2s linear;
 }
@@ -115,7 +138,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   74% {transform:translate(-50%,2px) scale(.98)}
 }
 .dispatch {
-  position:absolute;right:1.1%;bottom:35px;width:14.7%;height:clamp(67px,9vw,106px);
+  position:absolute;right:1.1%;bottom:calc(var(--deck) - 7px);width:14.7%;height:clamp(61px,8vw,91px);
   display:grid;justify-items:center;align-items:start;isolation:isolate;
   border:3px solid #aa7199;border-bottom:6px solid #87587f;border-radius:41% 41% 11px 11px;
   background:linear-gradient(#5b3b70,#81558e 62%,#ca9abb);
@@ -134,7 +157,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   border-color:#e49ac7;box-shadow:inset 0 0 0 4px #ffd3df,0 0 15px #ffcda9;
 }
 .dispatch.open .dispatch-label {background:#fff2aa;color:#65422a}
-.burst {position:absolute;right:1.1%;bottom:54px;width:14.7%;z-index:2;pointer-events:none}
+.burst {position:absolute;right:1.1%;bottom:calc(var(--deck) + 16px);width:14.7%;z-index:2;pointer-events:none}
 .burst span {
   position:absolute;left:50%;bottom:0;opacity:0;color:#fff5b2;
   font-size:clamp(.86rem,2vw,1.65rem);text-shadow:0 1px 3px #824488;
@@ -220,17 +243,18 @@ dialog ol {padding-left:21px;line-height:1.44}
   .wish p {font-size:.79rem}
   .stars {margin:1px 0 0}
   .stars span {width:21px;height:21px;font-size:.8rem;border-radius:5px}
-  .factory {height:217px}
+  .factory {--belt-bottom:10px;--belt-height:44px;--plate-offset:10px;height:242px}
   .factory-head {height:35px}
   .pipes {top:35px}
+  .pipes:has(.has-art) {top:49px}
   .shaft {height:27px;width:15px}
   .nozzle {height:36px;border-radius:13px}
   .nozzle span {font-size:.95rem}
   .nozzle::after {height:6px;bottom:-7px;width:18px}
-  .belt {height:45px;bottom:10px}
+  .pipe-art {height:76px;bottom:-4px}
   .belt::before {height:27px}
-  .project {width:min(34%,170px);bottom:11px;left:clamp(min(13%,64px),var(--pos,13%),max(87%,calc(100% - 64px)))}
-  .dispatch {height:62px;bottom:24px}
+  .project {width:min(34%,170px);left:clamp(min(13%,64px),var(--pos,13%),max(87%,calc(100% - 64px)))}
+  .dispatch {height:61px}
   .dispatch-label {font-size:.62rem;padding-inline:3px}
   .ingredient {width:43px}
   .choice {font-size:.73rem}
@@ -268,9 +292,10 @@ dialog ol {padding-left:21px;line-height:1.44}
     </section>
     <section class="card workshop" aria-label="Цех">
       <div class="factory" id="factory">
+        <img class="factory-art" data-art="factory-wall.webp" alt="" hidden>
         <div class="factory-head">Конвейер <span id="factory-status"></span></div>
         <div class="pipes" id="pipes" aria-hidden="true"></div>
-        <div class="belt" id="belt" aria-hidden="true"></div>
+        <div class="belt" id="belt" aria-hidden="true"><img class="belt-art" data-art="conveyor.webp" alt="" hidden></div>
         <div class="dispatch" id="dispatch" aria-hidden="true"><span class="dispatch-label">Выдача</span></div>
         <canvas class="project" id="project" width="300" height="179" role="img"></canvas>
         <canvas class="ingredient" id="ingredient" width="110" height="58" aria-hidden="true"></canvas>
@@ -323,6 +348,7 @@ const orders=[
 const sponge=[["#ffdd91","#d59847"],["#bc826a","#693d36"],["#f5a5c0","#c46089"],["#e4fb9f","#8ab854"]];
 const syrup=[["#ae7764","#663930"],["#ff9da3","#d33d6b"],["#fff1a0","#e7ab42"],["#bef2ff","#449ad3"]];
 const centers=[11.8,32.6,53.9,75.5];
+const pipePictures=["pipe-shape.webp","pipe-sponge.webp","pipe-glaze.webp","pipe-decoration.webp"];
 const exitPosition=91.3;
 const panels=[];
 const pipes=[];
@@ -608,9 +634,12 @@ function showIngredient(group,choice){
   }
   const item=$("ingredient");
   const factory=$("factory").getBoundingClientRect();
-  const nozzle=pipes[group].lastElementChild.getBoundingClientRect();
-  const origin=nozzle.bottom-factory.top+8;
-  const distance=Math.max(28,factory.height-origin-94);
+  const outlet=pipes[group].querySelector(".pipe-art:not([hidden]), .nozzle");
+  const nozzle=outlet.getBoundingClientRect();
+  const cake=$("project").getBoundingClientRect();
+  const landing=cake.top-factory.top+cake.height*[.8,.57,.36,.29][group];
+  const origin=nozzle.bottom-factory.top+3;
+  const distance=Math.max(18,landing-origin-9);
   icon(item,group,choice);
   item.style.setProperty("--fall-x",centers[group]+"%");
   item.style.setProperty("--fall-y",origin+"px");
@@ -692,7 +721,12 @@ groups.forEach((group,index)=>{
   nozzle.className="nozzle";
   const sign=document.createElement("span");
   sign.textContent=group.sign;
-  nozzle.append(sign);pipe.append(shaft,nozzle);
+  const art=document.createElement("img");
+  art.className="pipe-art";
+  art.alt="";
+  art.hidden=true;
+  art.dataset.art=pipePictures[index];
+  nozzle.append(sign);pipe.append(art,shaft,nozzle);
   $("pipes").append(pipe);pipes.push(pipe);
 
   const box=document.createElement("div");
@@ -723,6 +757,13 @@ orders.forEach(()=>{
   const star=document.createElement("span");
   star.setAttribute("aria-hidden","true");
   $("stars").append(star);stars.push(star);
+});
+document.querySelectorAll("[data-art]").forEach(art=>{
+  art.addEventListener("load",()=>{
+    art.hidden=false;
+    art.parentElement.classList.add("has-art");
+  },{once:true});
+  art.src="art/"+art.dataset.art;
 });
 $("action").addEventListener("click",check);
 $("reset").addEventListener("click",()=>start(0));
