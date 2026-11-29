@@ -27,16 +27,15 @@ main {height:100%;display:grid;grid-template-rows:minmax(0,1fr)}
 }
 h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027em}
 .scene {
-  position:absolute;left:calc(var(--play-inset) - var(--customer-width));
-  bottom:var(--belt-bottom);z-index:2;width:var(--customer-width);
+  position:absolute;left:var(--edge);bottom:3px;z-index:2;width:var(--control-width);
   display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:end;
   gap:clamp(9px,3cqh,21px);pointer-events:none;
 }
-.hero {width:min(100%,37cqh,255px);height:auto;display:block}
+.hero {width:min(92%,calc(var(--guest-space) * .48),255px);height:auto;display:block}
 .scene.enter .hero {animation:arrive .42s ease both}
 @keyframes arrive {from{transform:translateX(-38%);opacity:0}to{transform:translateX(0);opacity:1}}
 .wish {
-  width:min(94%,31cqh,224px);position:relative;isolation:isolate;
+  width:min(91%,calc(var(--guest-space) * .52),224px);position:relative;isolation:isolate;
   display:grid;justify-items:center;padding:5px 8px;
   border-radius:40% 42% 39% 38% / 39% 39% 37% 40%;background:#fffdfb;
   border:2px solid #e3b3ce;box-shadow:0 3px #dca3c44d;
@@ -50,8 +49,8 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .scene.enter .wish {animation:thought .34s .24s ease-out both}
 @keyframes thought {from{opacity:0;transform:translateY(8px) scale(.84)}to{opacity:1;transform:translateY(0) scale(1)}}
 .workshop {
-  min-width:0;min-height:0;position:relative;isolation:isolate;
-  display:grid;grid-template-rows:minmax(0,1fr) clamp(105px,29dvh,260px);
+  --wall-position:.56;
+  min-width:0;min-height:0;position:relative;isolation:isolate;display:grid;
   background-color:#ead8f6;
   background-image:linear-gradient(#fff5 1px,transparent 1px),linear-gradient(90deg,#fff5 1px,transparent 1px),radial-gradient(ellipse,#fff5f4,#e6cef3);
   background-size:30px 30px,30px 30px,auto;
@@ -60,13 +59,18 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .machine-stage {
   --controls-top:clamp(42px,8cqh,54px);
   --pipe-height:clamp(70px,35cqh,252px);
-  --customer-width:clamp(110px,20cqw,272px);
   --edge:clamp(9px,1.05cqw,17px);
-  --belt-width:min(calc(100cqw - var(--customer-width) - 2 * var(--edge)),280cqh);
-  --play-inset:calc((100cqw + var(--customer-width) - var(--belt-width)) / 2);
+  --control-width:clamp(222px,28cqw,371px);
+  --control-height:clamp(148px,31cqh,282px);
+  --guest-space:calc(100cqh - var(--controls-top) - var(--control-height) - 19px);
+  --lane-start:calc(var(--control-width) + 2 * var(--edge));
+  --belt-width:min(calc(100cqw - var(--lane-start) - var(--edge)),280cqh);
+  --play-inset:calc((100cqw + var(--lane-start) - var(--edge) - var(--belt-width)) / 2);
   --play-end:calc(100cqw - var(--play-inset) - var(--belt-width));
-  --belt-bottom:clamp(8px,3.5cqh,22px);
+  --wall-height:max(100cqh,calc(100cqw * 844 / 1500));
+  --wall-rail:calc((100cqh - var(--wall-height)) * var(--wall-position) + var(--wall-height) * 660 / 844);
   --belt-height:calc(var(--belt-width) * 224 / 1560);
+  --belt-bottom:calc(100cqh - var(--wall-rail) - var(--belt-height) * .06);
   --deck:calc(var(--belt-bottom) + var(--belt-height) * .83);
   --cake-width:min(calc(var(--belt-width) * .31),44cqh,251px);
   --plate-offset:calc(var(--cake-width) * .07);
@@ -74,7 +78,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 }
 .factory-art {
   position:absolute;inset:0;z-index:-1;width:100%;height:100%;
-  object-fit:cover;object-position:50% 56%;pointer-events:none;
+  object-fit:cover;object-position:50% calc(var(--wall-position) * 100%);pointer-events:none;
 }
 .field-bar {
   position:absolute;inset:0 0 auto;z-index:4;min-height:var(--controls-top);
@@ -201,10 +205,12 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 }
 .scene.arrived .hero {animation:receive .36s ease both}
 @keyframes receive {45%{transform:translateY(-5px) scale(1.025)}}
-.controls {position:relative;min-height:0;padding:6px 8px 8px}
+.controls {
+  position:absolute;left:var(--edge);top:var(--controls-top);z-index:3;
+  width:var(--control-width);height:var(--control-height);
+}
 .options {
-  height:100%;width:min(76%,680px);margin-inline:auto;
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
 }
 .group {
   --group:#f3e2fbc2;min-height:0;display:grid;grid-template-rows:minmax(15px,.6fr) repeat(4,minmax(0,1fr));gap:4px;
@@ -215,17 +221,17 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .group h3 {
   margin:0;display:grid;place-items:center;text-align:center;padding:4px 2px;
   background:var(--group);border:1px solid #fff7f8c4;border-radius:9px;box-shadow:0 1px 3px #65407c28;
-  font-size:clamp(.72rem,1.55vw,.95rem);line-height:1.05;
+  font-size:clamp(.68rem,1.1cqw,.94rem);line-height:1.05;
 }
 .group.active h3 {outline:2px solid #9560b5;outline-offset:-1px}
 .group.wrong h3 {background:#ffe1e4dd;outline:2px solid #c06d88;outline-offset:-1px;color:#833049}
 .choice {
   display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;
-  min-width:0;min-height:0;padding:2px 4px;
+  min-width:0;min-height:0;padding:1px 3px;
   background:linear-gradient(152deg,#fffcf8a1,#f9eafa75);border:1px solid #fff9f9b3;border-radius:10px;
   box-shadow:0 2px 4px #62387122;
 }
-.choice canvas {display:block;width:min(100%,108px);height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #62387130)}
+.choice canvas {display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #62387130)}
 .choice:hover:not(:disabled) {border-color:#a76fb8;background:#fff6edb5}
 .choice[aria-pressed="true"] {border-color:#9060b6;background:var(--group);box-shadow:inset 0 0 0 1px #9060b6}
 .feedback {
@@ -249,14 +255,21 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 dialog {width:min(460px,calc(100% - 24px));background:#fff9ee;color:#3a2947;border:0;border-radius:19px;padding:18px}
 dialog::backdrop {background:#251b31db}
 dialog ol {padding-left:21px;line-height:1.44}
-@media(max-width:830px) {
-  .options {width:min(100%,570px)}
+@media(max-width:950px) {
+  .options {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  .group {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(17px,.55fr) repeat(2,minmax(0,1fr))}
+  .group h3 {grid-column:1/-1;padding:2px 1px}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .workshop {--wall-position:.74}
+  .machine-stage {--pipe-height:clamp(65px,25cqh,152px);--control-height:clamp(107px,32cqh,156px)}
+  .group {gap:3px}
 }
 @media(max-width:605px) {
-  .workshop {grid-template-rows:minmax(0,1fr) clamp(126px,28dvh,224px)}
   .machine-stage {
     --controls-top:62px;--pipe-height:clamp(72px,34cqh,152px);
-    --customer-width:clamp(84px,24cqw,145px);
+    --control-width:clamp(128px,42cqw,210px);
+    --control-height:clamp(153px,35cqh,229px);
   }
   .field-bar {flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;padding:4px 5px}
   .tools {order:-1;gap:4px}
@@ -264,7 +277,7 @@ dialog ol {padding-left:21px;line-height:1.44}
   .field-status {gap:4px}
   .counter {font-size:.73rem;padding:3px 6px}
   .feedback {font-size:.74rem;padding:3px 5px}
-  .wish {width:min(calc(100% + 4px),35cqh);padding:3px 4px}
+  .wish {padding:3px 4px}
   .next-order {max-width:calc(100% + 4px);min-height:28px;font-size:.72rem;padding:4px 5px}
   .pipes {gap:4px}
   .pipe-art {left:-9%;width:118%}
@@ -276,7 +289,6 @@ dialog ol {padding-left:21px;line-height:1.44}
   .dispatch-label {font-size:.62rem;padding-inline:3px}
   .ingredient {width:43px}
   .options {gap:4px}
-  .controls {padding:7px 5px}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition-duration:.01ms!important;animation-duration:.01ms!important}
@@ -301,6 +313,9 @@ dialog ol {padding-left:21px;line-height:1.44}
               <button class="tool" id="full" type="button">Во весь экран</button>
             </div>
           </div>
+          <div class="controls">
+            <div class="options" id="options"></div>
+          </div>
           <div class="scene" id="scene">
             <div class="wish" id="wish">
               <canvas id="sample" width="230" height="126" role="img"></canvas>
@@ -315,9 +330,6 @@ dialog ol {padding-left:21px;line-height:1.44}
           <canvas class="ingredient" id="ingredient" width="110" height="58" aria-hidden="true"></canvas>
           <div class="burst" id="burst" aria-hidden="true"><span>✦</span><span>✦</span><span>✧</span><span>✦</span></div>
         </div>
-      </div>
-      <div class="controls">
-        <div class="options" id="options"></div>
       </div>
     </section>
   </main>
@@ -353,6 +365,7 @@ const heroArt=[
   {file:"hero-badger.webp",feet:.948,hands:.585,plateCenter:.502,plateWidth:.50}
 ];
 const heroPictures=heroArt.map(()=>new Image());
+const ingredientPictures=new Image();
 const orders=[
   [0,[0,0,1,1]],
   [1,[1,2,2,2]],
@@ -506,9 +519,9 @@ function cake(c,parts,x,y,scale){
   oval(c,0,41,81,12,"#fff5fb");
   oval(c,0,40,68,7,"#ebd9ed");
   if(color!==null)spongeLayer(c,kind,color);
-  else if(shape!==null)mold(c,kind);
+  else if(shape!==null&&!drawIngredientPicture(c,0,kind,0,8,145,76))mold(c,kind);
   if(pour!==null)glaze(c,kind,pour);
-  if(decoration!==null)ornament(c,decoration,0,-37,1.04);
+  if(decoration!==null&&!drawIngredientPicture(c,3,decoration,0,-37,48,45))ornament(c,decoration,0,-37,1.04);
   c.restore();
 }
 function drawHero(heroIndex,recipe,done){
@@ -607,10 +620,22 @@ function drawCanvases(hero,recipe,done){
   drawHero(hero,recipe,done);
   $("hero").setAttribute("aria-label",heroes[hero].name+(done?" держит торт":" ждёт торт"));
 }
+function drawIngredientPicture(c,group,index,x,y,maxWidth,maxHeight){
+  if(!ingredientPictures.naturalWidth)return false;
+  const cellWidth=ingredientPictures.naturalWidth/4;
+  const cellHeight=ingredientPictures.naturalHeight/4;
+  const scale=Math.min(maxWidth/cellWidth,maxHeight/cellHeight);
+  const width=cellWidth*scale;
+  const height=cellHeight*scale;
+  c.drawImage(ingredientPictures,index*cellWidth,group*cellHeight,cellWidth,cellHeight,
+    x-width/2,y-height/2,width,height);
+  return true;
+}
 function icon(canvas,group,index){
   const c=canvas.getContext("2d");
   c.setTransform(1,0,0,1,0,0);
   c.clearRect(0,0,canvas.width,canvas.height);
+  if(drawIngredientPicture(c,group,index,canvas.width/2,canvas.height/2,canvas.width-4,canvas.height))return;
   c.translate(55,29);c.scale(.52,.52);
   if(group===0)mold(c,index,0);
   else if(group===1){c.translate(0,-5);spongeLayer(c,0,index)}
@@ -790,6 +815,11 @@ groups.forEach((group,index)=>{
   panels.push({box,title,buttons});
   $("options").append(box);
 });
+ingredientPictures.addEventListener("load",()=>{
+  panels.forEach(({buttons},group)=>buttons.forEach((button,index)=>icon(button.firstElementChild,group,index)));
+  drawCanvases(...orders[current],phase==="done");
+},{once:true});
+ingredientPictures.src="art/ingredients.webp";
 heroPictures.forEach((picture,index)=>{
   picture.addEventListener("load",()=>{
     const [hero,recipe]=orders[current];
