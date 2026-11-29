@@ -203,7 +203,10 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .scene.arrived .hero {animation:receive .36s ease both}
 @keyframes receive {45%{transform:translateY(-5px) scale(1.025)}}
 .controls {min-height:0;padding:6px 8px 8px}
-.options {height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-right:14.4%}
+.options {
+  height:100%;width:min(76%,680px);margin-inline:auto;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+}
 .group {
   --group:#f3e2fb;min-height:0;display:grid;grid-template-rows:minmax(15px,.6fr) repeat(4,minmax(0,1fr));gap:4px;
 }
@@ -218,13 +221,11 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .group.active h3 {outline:2px solid #9560b5;outline-offset:-1px}
 .group.wrong h3 {background:#ffe1e4;outline:2px solid #c06d88;outline-offset:-1px;color:#833049}
 .choice {
-  position:relative;display:grid;grid-template-columns:minmax(24px,39%) minmax(0,1fr);
-  min-height:0;align-items:center;justify-items:center;gap:3px;padding:2px 4px;
+  display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;
+  min-width:0;min-height:0;padding:2px 4px;
   background:linear-gradient(#fffdf8,#fff1e8);border:1px solid #ead0ce;border-radius:10px;
-  color:#493155;font-weight:800;font-size:clamp(.73rem,1.45vw,.94rem);
-  line-height:1.04;overflow-wrap:anywhere;
 }
-.choice canvas {display:block;width:min(100%,70px);height:auto;max-height:100%;object-fit:contain}
+.choice canvas {display:block;width:min(100%,108px);height:100%;object-fit:contain;pointer-events:none}
 .choice:hover:not(:disabled) {border-color:#af78c1}
 .choice[aria-pressed="true"] {border-color:#9060b6;background:var(--group);box-shadow:inset 0 0 0 1px #9060b6}
 .feedback {
@@ -246,9 +247,7 @@ dialog::backdrop {background:#251b31db}
 dialog ol {padding-left:21px;line-height:1.44}
 @media(max-width:830px) {
   main {grid-template-columns:minmax(154px,.76fr) minmax(0,2.6fr);gap:7px}
-  .options {padding-right:0}
-  .choice {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:1px}
-  .choice canvas {width:min(100%,63px)}
+  .options {width:min(100%,570px)}
 }
 @media (min-width:606px) and (max-height:500px) {
   .order h2 {margin:4px 0 6px;font-size:clamp(1.02rem,2.6vw,1.38rem)}
@@ -287,8 +286,7 @@ dialog ol {padding-left:21px;line-height:1.44}
   .belt::before {height:27px}
   .dispatch-label {font-size:.62rem;padding-inline:3px}
   .ingredient {width:43px}
-  .choice {font-size:.73rem}
-  .choice canvas {width:min(100%,54px)}
+  .options {gap:4px}
   .controls {padding:7px 5px}
 }
 @media(prefers-reduced-motion:reduce) {
@@ -352,9 +350,9 @@ dialog ol {padding-left:21px;line-height:1.44}
 const $=id=>document.getElementById(id);
 const groups=[
   {title:"Форма",sign:"◇",labels:["Круг","Квадрат","Сердце","Ромб"]},
-  {title:"Цвет коржа",sign:"≋",labels:["Жёлтый","Тёмный","Розовый","Салатовый"]},
-  {title:"Глазурь",heading:"💧",sign:"●",labels:["Шоколад","Клубника","Лимон","Голубая"]},
-  {title:"Украшение",sign:"✿",labels:["Цветок","Сердечко","Звезда","Бантик"]}
+  {title:"Цвет",sign:"≋",labels:["Жёлтый","Тёмный","Розовый","Салатовый"]},
+  {title:"Помадка",sign:"●",labels:["Шоколад","Клубника","Лимон","Голубая"]},
+  {title:"Украшения",sign:"✿",labels:["Цветок","Сердечко","Звезда","Бантик"]}
 ];
 const heroes=[
   {name:"Тигр Марк",fur:"#eb9653",light:"#ffd17b",face:"#ffe7bb",shirt:"#72beac"},
@@ -627,9 +625,7 @@ function render(){
   });
   panels.forEach(({box,title,buttons},index)=>{
     const wrong=errors.includes(index);
-    const group=groups[index];
-    title.textContent=(group.heading??group.title)+(wrong?" !":"");
-    if(group.heading)title.setAttribute("aria-label",group.title+(wrong?", исправь выбор":""));
+    title.setAttribute("aria-label",groups[index].title+(wrong?", исправь выбор":""));
     box.classList.toggle("active",selected===index&&phase==="build");
     box.classList.toggle("wrong",wrong);
     pipes[index].classList.toggle("active",selected===index&&phase==="build");
@@ -767,6 +763,7 @@ groups.forEach((group,index)=>{
   box.setAttribute("role","group");
   const title=document.createElement("h3");
   title.id="group-"+index;
+  title.textContent=group.title;
   box.setAttribute("aria-labelledby",title.id);
   box.append(title);
   const buttons=group.labels.map((name,choice)=>{
@@ -776,9 +773,8 @@ groups.forEach((group,index)=>{
     const canvas=document.createElement("canvas");
     canvas.width=110;canvas.height=58;canvas.setAttribute("aria-hidden","true");
     icon(canvas,index,choice);
-    const caption=document.createElement("span");
-    caption.textContent=name;
-    button.append(canvas,caption);
+    button.setAttribute("aria-label",name);
+    button.append(canvas);
     button.addEventListener("click",()=>choose(index,choice));
     box.append(button);
     return button;
