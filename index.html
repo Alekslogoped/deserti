@@ -69,12 +69,25 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   --play-end:calc(100cqw - var(--play-inset) - var(--belt-width));
   --wall-height:max(100cqh,calc(100cqw * 844 / 1500));
   --wall-rail:calc((100cqh - var(--wall-height)) * var(--wall-position) + var(--wall-height) * 660 / 844);
+  --floor-top:calc(var(--wall-rail) + var(--wall-height) * 40 / 844);
   --belt-height:calc(var(--belt-width) * 224 / 1560);
   --belt-bottom:calc(100cqh - var(--wall-rail) - var(--belt-height) * .06);
   --deck:calc(var(--belt-bottom) + var(--belt-height) * .83);
   --cake-width:min(calc(var(--belt-width) * .31),44cqh,251px);
   --plate-offset:calc(var(--cake-width) * .07);
   position:absolute;inset:0;
+}
+.machine-stage::before {
+  content:"";position:absolute;inset:var(--floor-top) 0 0;pointer-events:none;
+  background:
+    linear-gradient(180deg,#67447952,transparent 18%),
+    linear-gradient(180deg,transparent 0 21%,#9d7daa54 21% 22%,#fff7 22% 23%,
+      transparent 23% 52%,#9d7daa54 52% 53%,#fff7 53% 54%,
+      transparent 54% 92%,#9d7daa54 92% 93%,#fff7 93% 94%,transparent 94%),
+    repeating-conic-gradient(from 7deg at 50% -90%,
+      transparent 0 13.35deg,#9d7daa54 13.35deg 13.75deg,#fff7 13.75deg 14deg),
+    radial-gradient(ellipse at 40% 100%,#f8eaf4,#d2b9e2);
+  box-shadow:inset 0 1px #fff8;
 }
 .factory-art {
   position:absolute;inset:0;z-index:-1;width:100%;height:100%;
@@ -524,6 +537,18 @@ function cake(c,parts,x,y,scale){
   if(decoration!==null&&!drawIngredientPicture(c,3,decoration,0,-37,48,45))ornament(c,decoration,0,-37,1.04);
   c.restore();
 }
+function drawFloorShadow(c,x,y,width,height){
+  c.save();
+  c.translate(x,y);
+  c.scale(width,height);
+  const shade=c.createRadialGradient(0,0,0,0,0,1);
+  shade.addColorStop(0,"#53365c65");
+  shade.addColorStop(.45,"#62416a42");
+  shade.addColorStop(1,"#62416a00");
+  c.fillStyle=shade;
+  c.fillRect(-1,-1,2,2);
+  c.restore();
+}
 function drawHero(heroIndex,recipe,done){
   const canvas=$("hero");
   const c=canvas.getContext("2d");
@@ -537,7 +562,7 @@ function drawHero(heroIndex,recipe,done){
     const width=height*picture.naturalWidth/picture.naturalHeight;
     const x=(canvas.width-width)/2;
     const y=floor-height*art.feet;
-    oval(c,canvas.width/2,floor+1,width*.29,5,"#74427033");
+    drawFloorShadow(c,canvas.width/2,floor+1,width*.43,9);
     c.drawImage(picture,x,y,width,height);
     if(done){
       const scale=width*art.plateWidth/164;
@@ -547,7 +572,7 @@ function drawHero(heroIndex,recipe,done){
   }
   c.save();
   c.translate(-35,canvas.height-352);
-  oval(c,160,329,91,11,"#ad69932a");
+  drawFloorShadow(c,160,337,93,11);
   oval(c,160,299,78,40,h.shirt);
   oval(c,160,284,50,18,"#ffffff22");
   if(heroIndex!==2){
