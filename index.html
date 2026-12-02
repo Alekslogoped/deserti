@@ -80,6 +80,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   --play-end:calc(100cqw - var(--play-inset) - var(--belt-width));
   --dispatch-width:max(50px,calc(var(--belt-width) * .185));
   --dispatch-height:calc(var(--dispatch-width) * 543 / 460);
+  --dispatch-base:calc(var(--dispatch-height) * .34);
   --track-width:calc(var(--belt-width) - var(--dispatch-width) * .82);
   --belt-height:calc(var(--track-width) * 330 / 1450);
   --belt-bottom:clamp(43px,10cqh,96px);
@@ -87,6 +88,15 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   --cake-width:min(calc(var(--belt-width) * .31),44cqh,251px);
   --plate-offset:calc(var(--cake-width) * .07);
   position:absolute;inset:0;
+}
+.machine-stage::before {
+  content:"";position:absolute;pointer-events:none;
+  right:calc(var(--play-end) + var(--belt-width) * .012);
+  bottom:var(--belt-bottom);width:calc(var(--dispatch-width) * 1.12);
+  height:max(6px,calc(var(--belt-height) * .85 - var(--dispatch-base) + 6px));
+  border:1px solid #cf9b72;border-top:0;border-radius:0 0 16px 0;
+  background:linear-gradient(#f9d5ad,#f0c196 78%,#eab782 86%,#ffe0b7 88%,#edb984);
+  box-shadow:inset -4px 1px 5px #b7805552,inset 0 -2px #b67d50a0;
 }
 .factory-art {
   position:absolute;inset:0;z-index:-1;width:100%;height:100%;
@@ -151,7 +161,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   position:absolute;bottom:var(--belt-bottom);left:var(--play-inset);width:var(--belt-width);
   height:var(--belt-height);border:2px solid #bd8b6a;border-radius:16px;
   background:linear-gradient(#955d78 0 41%,#edbd91 42% 100%);box-shadow:0 5px #c09c7845;
-  overflow:hidden;
+  overflow:hidden;pointer-events:none;
 }
 .belt::before {
   display:block;content:"";height:37px;
@@ -163,14 +173,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 }
 .belt-art {position:absolute;inset:0;width:var(--track-width);height:100%;object-fit:contain;pointer-events:none}
 .belt.has-art {border:0;box-shadow:none;background:none;isolation:isolate}
-.belt.has-art::before {display:none}
-.belt.has-art::after {
-  position:absolute;z-index:-1;left:calc(var(--track-width) - 5%);right:1%;bottom:1%;
-  height:max(6px,calc(var(--belt-height) * .85 - var(--dispatch-height) * .30 + 6px));
-  border:1px solid #cf9b72;border-radius:0 9px 15px 0;
-  background:linear-gradient(#ffe3c0,#f2c799 25%,#f5cb9f 72%,#eab782 84%,#ffe0b7 86%,#edb984);
-  box-shadow:inset -4px 1px 5px #b7805552,inset 0 -2px #b67d50a0;
-}
+.belt.has-art::before,.belt.has-art::after {display:none}
 .belt.has-art.rolling::before {
   display:block;position:absolute;z-index:1;top:10%;left:7%;width:calc(var(--track-width) - 14%);height:17%;
   background:repeating-linear-gradient(118deg,transparent 0 37px,#ffebe746 37px 40px,transparent 40px 62px);
@@ -198,7 +201,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   --awning-stripe:#e5a5c5;
   --sign:#fff1df;
   position:absolute;right:calc(var(--play-end) + var(--belt-width) * .012);
-  bottom:calc(var(--deck) - var(--dispatch-height) * .30);width:var(--dispatch-width);
+  bottom:calc(var(--deck) - var(--dispatch-base));width:var(--dispatch-width);
   height:var(--dispatch-height);padding:0;
   display:grid;justify-items:center;align-items:start;isolation:isolate;
   border:2px solid #a2658e;border-radius:41% 41% 11px 11px / 49% 49% 11px 11px;
@@ -399,11 +402,11 @@ dialog ol {padding-left:21px;line-height:1.44}
           </div>
           <div class="gantry" aria-hidden="true"></div>
           <div class="pipes" id="pipes" aria-hidden="true"></div>
-          <div class="belt" id="belt" aria-hidden="true"><img class="belt-art" data-art="patisserie-conveyor.webp" alt="" hidden></div>
           <button type="button" class="dispatch" id="dispatch">
             <img class="hatch-art" data-art="patisserie-hatch.webp" alt="" hidden>
             <span class="dispatch-label">Выдача</span>
           </button>
+          <div class="belt" id="belt" aria-hidden="true"><img class="belt-art" data-art="patisserie-conveyor.webp" alt="" hidden></div>
           <canvas class="project" id="project" width="300" height="179" role="img"></canvas>
           <canvas class="ingredient" id="ingredient" width="110" height="58" aria-hidden="true"></canvas>
           <div class="burst" id="burst" aria-hidden="true"><span>✦</span><span>✦</span><span>✧</span><span>✦</span></div>
