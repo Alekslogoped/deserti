@@ -294,8 +294,10 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
 .primary:hover {background:#764ba3}
 .primary:disabled {color:#6d5875;background:#ebdeed;box-shadow:none}
 .next-order {
-  position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
-  width:max-content;max-width:100%;pointer-events:auto;
+  position:absolute;z-index:2;
+  top:calc(100% - var(--belt-bottom) + clamp(7px,1.6cqh,16px));
+  left:calc(var(--play-inset) + var(--belt-width) / 2);transform:translateX(-50%);
+  width:max-content;max-width:var(--belt-width);
   padding:5px 8px;min-height:32px;font-size:.83rem;line-height:1.13;
 }
 dialog {width:min(460px,calc(100% - 24px));background:#fff9ee;color:#3a2947;border:0;border-radius:19px;padding:18px}
@@ -324,7 +326,7 @@ dialog ol {padding-left:21px;line-height:1.44}
   .counter {font-size:.73rem;padding:3px 6px}
   .feedback {font-size:.74rem;padding:3px 5px}
   .wish {padding:3px 4px}
-  .next-order {max-width:calc(100% + 4px);min-height:28px;font-size:.72rem;padding:4px 5px}
+  .next-order {min-height:28px;font-size:.72rem;padding:4px 5px}
   .pipes {gap:4px}
   .pipe-art {left:-9%;width:118%}
   .shaft {height:27px;width:15px}
@@ -367,7 +369,6 @@ dialog ol {padding-left:21px;line-height:1.44}
               <canvas id="sample" width="230" height="126" role="img"></canvas>
             </div>
             <canvas class="hero" id="hero" width="250" height="314" role="img"></canvas>
-            <button class="primary next-order" id="next-order" type="button" hidden>Следующий заказ</button>
           </div>
           <div class="pipes" id="pipes" aria-hidden="true"></div>
           <div class="belt" id="belt" aria-hidden="true"><img class="belt-art" data-art="conveyor.webp" width="1560" height="224" alt="" hidden></div>
@@ -375,6 +376,7 @@ dialog ol {padding-left:21px;line-height:1.44}
           <canvas class="project" id="project" width="300" height="179" role="img"></canvas>
           <canvas class="ingredient" id="ingredient" width="110" height="58" aria-hidden="true"></canvas>
           <div class="burst" id="burst" aria-hidden="true"><span>✦</span><span>✦</span><span>✧</span><span>✦</span></div>
+          <button class="primary next-order" id="next-order" type="button" hidden>Следующий заказ</button>
         </div>
       </div>
     </section>
