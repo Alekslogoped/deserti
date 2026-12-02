@@ -529,7 +529,42 @@ function ornament(c,type,x,y,scale=1){
   }
   c.restore();
 }
-function cake(c,parts,x,y,scale){
+const orderPart=document.createElement("canvas");
+const orderSilhouette=document.createElement("canvas");
+orderPart.width=orderSilhouette.width=$("sample").width;
+orderPart.height=orderSilhouette.height=$("sample").height;
+
+function paintPart(c,paint){
+  paint(c);
+}
+function paintOutlinedPart(c,paint){
+  const part=orderPart.getContext("2d");
+  const silhouette=orderSilhouette.getContext("2d");
+  part.clearRect(0,0,orderPart.width,orderPart.height);
+  part.save();
+  part.setTransform(c.getTransform());
+  paint(part);
+  part.restore();
+
+  silhouette.clearRect(0,0,orderSilhouette.width,orderSilhouette.height);
+  silhouette.drawImage(orderPart,0,0);
+  silhouette.save();
+  silhouette.globalCompositeOperation="source-in";
+  silhouette.fillStyle="#111";
+  silhouette.fillRect(0,0,orderSilhouette.width,orderSilhouette.height);
+  silhouette.restore();
+
+  c.save();
+  c.resetTransform();
+  const stroke=1.2;
+  for(let direction=0;direction<8;direction++){
+    const angle=direction*Math.PI/4;
+    c.drawImage(orderSilhouette,stroke*Math.cos(angle),stroke*Math.sin(angle));
+  }
+  c.drawImage(orderPart,0,0);
+  c.restore();
+}
+function cake(c,parts,x,y,scale,drawPart=paintPart){
   const [shape,color,pour,decoration]=parts;
   const kind=shape??0;
   c.save();c.translate(x,y);c.scale(scale,scale);
@@ -537,10 +572,12 @@ function cake(c,parts,x,y,scale){
   oval(c,0,plateY,82,12,"#c5aad5");
   oval(c,0,41,81,12,"#fff5fb");
   oval(c,0,40,68,7,"#ebd9ed");
-  if(color!==null)spongeLayer(c,kind,color);
+  if(color!==null)drawPart(c,part=>spongeLayer(part,kind,color));
   else if(shape!==null&&!drawIngredientPicture(c,0,kind,0,8,145,76))mold(c,kind);
-  if(pour!==null)glaze(c,kind,pour);
-  if(decoration!==null&&!drawIngredientPicture(c,3,decoration,0,-37,48,45))ornament(c,decoration,0,-37,1.04);
+  if(pour!==null)drawPart(c,part=>glaze(part,kind,pour));
+  if(decoration!==null)drawPart(c,part=>{
+    if(!drawIngredientPicture(part,3,decoration,0,-37,48,45))ornament(part,decoration,0,-37,1.04);
+  });
   c.restore();
 }
 function drawFloorShadow(c,x,y,width,height){
@@ -645,7 +682,7 @@ function drawCanvases(hero,recipe,done){
   sc.clearRect(0,0,sample.width,sample.height);
   sample.hidden=done||catching;
   if(!sample.hidden){
-    cake(sc,recipe,115,60,1.02);
+    cake(sc,recipe,115,60,1.02,paintOutlinedPart);
     sample.setAttribute("aria-label","Торт в облачке: "+recipeLabel(recipe));
   }
   const p=$("project");
