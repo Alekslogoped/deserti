@@ -158,7 +158,8 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   width:var(--cake-width);height:auto;pointer-events:none;
   transform:translateX(-50%);transition:left .44s ease,opacity .2s linear;
 }
-.project.delivered {opacity:0}
+.project.delivered {opacity:0;visibility:hidden}
+.project.catching {z-index:3;transition:none}
 .project.releasing {animation:cake-out .6s ease both}
 @keyframes cake-out {
   0%,100% {transform:translateX(-50%)}
@@ -378,6 +379,7 @@ const heroArt=[
   {file:"hero-badger.webp",feet:.948,hands:.585,plateCenter:.502,plateWidth:.50}
 ];
 const heroPictures=heroArt.map(()=>new Image());
+const thinkingPictures=heroArt.map(()=>new Image());
 const ingredientPictures=new Image();
 const orders=[
   [0,[0,0,1,1]],
@@ -394,6 +396,9 @@ const syrup=[["#ae7764","#663930"],["#ff9da3","#d33d6b"],["#fff1a0","#e7ab42"],[
 const centers=[11.8,32.6,53.9,75.5];
 const pipePictures=["pipe-shape.webp","pipe-sponge.webp","pipe-glaze.webp","pipe-decoration.webp"];
 const exitPosition=91.3;
+const conveyorCakeY=100;
+const conveyorCakeScale=1.32;
+const plateY=44;
 const panels=[];
 const pipes=[];
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -406,6 +411,7 @@ let selected=0;
 let position=centers[0];
 let phase="build";
 let timer;
+let cakeFlight;
 
 function gradient(c,y,h,a,b){
   const g=c.createLinearGradient(0,y,0,y+h);
@@ -528,7 +534,7 @@ function cake(c,parts,x,y,scale){
   const kind=shape??0;
   c.save();c.translate(x,y);c.scale(scale,scale);
   oval(c,0,49,84,11,"#6a487c30");
-  oval(c,0,44,82,12,"#c5aad5");
+  oval(c,0,plateY,82,12,"#c5aad5");
   oval(c,0,41,81,12,"#fff5fb");
   oval(c,0,40,68,7,"#ebd9ed");
   if(color!==null)spongeLayer(c,kind,color);
@@ -549,24 +555,31 @@ function drawFloorShadow(c,x,y,width,height){
   c.fillRect(-1,-1,2,2);
   c.restore();
 }
+function heroFrame(canvas,picture,art){
+  const floor=canvas.height-8;
+  const height=canvas.height-16;
+  const width=height*picture.naturalWidth/picture.naturalHeight;
+  return {x:(canvas.width-width)/2,y:floor-height*art.feet,width,height,floor};
+}
+function cakeInHands(heroIndex){
+  const art=heroArt[heroIndex];
+  const {x,y,width,height}=heroFrame($("hero"),heroPictures[heroIndex],art);
+  return {x:x+width*art.plateCenter,y:y+height*art.hands,scale:width*art.plateWidth/164};
+}
 function drawHero(heroIndex,recipe,done){
   const canvas=$("hero");
   const c=canvas.getContext("2d");
   const h=heroes[heroIndex];
   c.clearRect(0,0,canvas.width,canvas.height);
-  const picture=heroPictures[heroIndex];
+  const showHands=done||phase==="catch";
+  const picture=(showHands?heroPictures:thinkingPictures)[heroIndex];
   if(picture.naturalWidth&&picture.naturalHeight){
-    const art=heroArt[heroIndex];
-    const floor=canvas.height-8;
-    const height=canvas.height-16;
-    const width=height*picture.naturalWidth/picture.naturalHeight;
-    const x=(canvas.width-width)/2;
-    const y=floor-height*art.feet;
+    const {x,y,width,height,floor}=heroFrame(canvas,picture,heroArt[heroIndex]);
     drawFloorShadow(c,canvas.width/2,floor+1,width*.43,9);
     c.drawImage(picture,x,y,width,height);
     if(done){
-      const scale=width*art.plateWidth/164;
-      cake(c,recipe,x+width*art.plateCenter,y+height*art.hands-44*scale,scale);
+      const plate=cakeInHands(heroIndex);
+      cake(c,recipe,plate.x,plate.y-plateY*plate.scale,plate.scale);
     }
     return;
   }
@@ -617,8 +630,8 @@ function drawHero(heroIndex,recipe,done){
       mark(c,"#fff6b3",3,()=>{c.moveTo(x-6,y);c.lineTo(x+6,y);c.moveTo(x,y-6);c.lineTo(x,y+6)});
     }
   }else{
-    oval(c,109,295,17,11,h.light,-.33);
-    oval(c,211,295,17,11,h.light,.33);
+    oval(c,120,244,15,10,h.light,-.48);
+    oval(c,225,319,15,10,h.light,.36);
   }
   c.restore();
 }
@@ -626,24 +639,26 @@ function recipeLabel(values){
   return values.map((value,index)=>value===null?null:groups[index].labels[value]).filter(Boolean).join(", ");
 }
 function drawCanvases(hero,recipe,done){
+  const catching=phase==="catch";
   const sample=$("sample");
   const sc=sample.getContext("2d");
   sc.clearRect(0,0,sample.width,sample.height);
-  sample.hidden=done;
-  if(!done){
+  sample.hidden=done||catching;
+  if(!sample.hidden){
     cake(sc,recipe,115,60,1.02);
     sample.setAttribute("aria-label","Торт в облачке: "+recipeLabel(recipe));
   }
   const p=$("project");
   const pc=p.getContext("2d");
   pc.clearRect(0,0,p.width,p.height);
-  cake(pc,paintedPicks,150,100,1.32);
+  cake(pc,paintedPicks,p.width/2,conveyorCakeY,conveyorCakeScale);
   p.style.setProperty("--pos",position/100);
   p.classList.toggle("delivered",done);
+  p.classList.toggle("catching",catching);
   p.classList.toggle("releasing",phase==="release");
   p.setAttribute("aria-label",picks.every(x=>x===null)?"Пустая подставка":"Торт на ленте: "+recipeLabel(picks));
   drawHero(hero,recipe,done);
-  $("hero").setAttribute("aria-label",heroes[hero].name+(done?" держит торт":" ждёт торт"));
+  $("hero").setAttribute("aria-label",heroes[hero].name+(done?" держит торт":catching?" ловит торт":" разглядывает торт в облачке"));
 }
 function drawIngredientPicture(c,group,index,x,y,maxWidth,maxHeight){
   if(!ingredientPictures.naturalWidth)return false;
@@ -676,7 +691,7 @@ function render(){
   const done=phase==="done";
   $("counter").textContent="Заказ "+(current+1)+" из "+orders.length;
   $("scene").classList.toggle("arrived",done);
-  $("wish").hidden=done;
+  $("wish").hidden=done||phase==="catch";
   drawCanvases(hero,recipe,done);
   panels.forEach(({box,title,buttons},index)=>{
     const wrong=errors.includes(index);
@@ -753,6 +768,8 @@ function choose(group,choice){
 }
 function start(index){
   clearTimeout(timer);
+  cakeFlight?.cancel();
+  cakeFlight=null;
   current=index;selected=0;picks=[null,null,null,null];errors=[];position=centers[0];phase="build";
   finishIngredient();
   feedback("Собери торт по образцу.");
@@ -790,13 +807,45 @@ function check(){
     phase="release";
     feedback("Торт готов!");
     render();
-    timer=setTimeout(deliver,reduced.matches?0:680);
+    timer=setTimeout(catchCake,reduced.matches?0:610);
   },reduced.matches?0:455);
+}
+function catchCake(){
+  const [heroIndex]=orders[current];
+  const project=$("project");
+  if(reduced.matches||!project.animate||!heroPictures[heroIndex].naturalWidth){
+    deliver();
+    return;
+  }
+  phase="catch";
+  render();
+  const source=project.getBoundingClientRect();
+  const hero=$("hero");
+  const target=hero.getBoundingClientRect();
+  const plate=cakeInHands(heroIndex);
+  const sourceScale=source.width/project.width;
+  const targetScale=target.width/hero.width;
+  const sourcePlateY=conveyorCakeY+plateY*conveyorCakeScale;
+  const dx=target.left+plate.x*targetScale-(source.left+source.width/2);
+  const dy=target.top+plate.y*targetScale-(source.top+sourcePlateY*sourceScale);
+  const scale=plate.scale*targetScale/(conveyorCakeScale*sourceScale);
+  const drop=Math.min(60,target.height*.32);
+  const transformOrigin=`50% ${sourcePlateY/project.height*100}%`;
+  const fly=(x,y,size)=>`translate(calc(-50% + ${x}px),${y}px) scale(${size})`;
+  const duration=860;
+  cakeFlight=project.animate([
+    {transform:fly(0,0,1),transformOrigin,easing:"cubic-bezier(.32,.14,.34,1)"},
+    {transform:fly(dx,dy-drop,scale),transformOrigin,offset:.73,easing:"cubic-bezier(.4,0,.85,.65)"},
+    {transform:fly(dx,dy,scale),transformOrigin}
+  ],{duration,fill:"forwards"});
+  timer=setTimeout(deliver,duration);
 }
 function deliver(){
   phase="done";
   feedback(current===orders.length-1?"Все торты доставлены!":"Герой получил свой торт!","good");
   render();
+  cakeFlight?.cancel();
+  cakeFlight=null;
   $("next-order").focus({preventScroll:true});
 }
 groups.forEach((group,index)=>{
@@ -845,12 +894,17 @@ ingredientPictures.addEventListener("load",()=>{
   drawCanvases(...orders[current],phase==="done");
 },{once:true});
 ingredientPictures.src="art/ingredients.webp";
-heroPictures.forEach((picture,index)=>{
-  picture.addEventListener("load",()=>{
+heroArt.forEach(({file},index)=>{
+  const redrawHero=()=>{
     const [hero,recipe]=orders[current];
     if(hero===index)drawHero(hero,recipe,phase==="done");
-  },{once:true});
-  picture.src="art/"+heroArt[index].file;
+  };
+  const receiving=heroPictures[index];
+  const thinking=thinkingPictures[index];
+  receiving.addEventListener("load",redrawHero,{once:true});
+  thinking.addEventListener("load",redrawHero,{once:true});
+  receiving.src="art/"+file;
+  thinking.src="art/"+file.replace(".webp","-thinking.webp");
 });
 document.querySelectorAll("[data-art]").forEach(art=>{
   art.addEventListener("load",()=>{
