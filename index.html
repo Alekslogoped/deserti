@@ -27,24 +27,31 @@ main {height:100%;display:grid;grid-template-rows:minmax(0,1fr)}
 }
 h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027em}
 .scene {
+  --guest-gap:clamp(10px,2.7cqh,23px);
+  --wish-width:min(calc(var(--control-width) * .91),calc(var(--guest-space) * .49),224px);
+  --hero-space:calc(var(--guest-space) - var(--wish-width) * 126 / 230 - var(--guest-gap) - 4px);
   position:absolute;left:var(--edge);bottom:3px;z-index:2;width:var(--control-width);
   display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:end;
-  gap:clamp(9px,3cqh,21px);pointer-events:none;
+  gap:var(--guest-gap);pointer-events:none;
 }
-.hero {width:min(92%,calc(var(--guest-space) * .48),255px);height:auto;display:block}
+.hero {
+  width:clamp(1px,calc(var(--hero-space) * 250 / 314),min(112%,325px));
+  height:auto;display:block;
+}
 .scene.enter .hero {animation:arrive .42s ease both}
 @keyframes arrive {from{transform:translateX(-38%);opacity:0}to{transform:translateX(0);opacity:1}}
 .wish {
-  width:min(91%,calc(var(--guest-space) * .52),224px);position:relative;isolation:isolate;
+  width:var(--wish-width);position:relative;isolation:isolate;
   display:grid;justify-items:center;padding:5px 8px;
   border-radius:40% 42% 39% 38% / 39% 39% 37% 40%;background:#fffdfb;
   border:2px solid #e3b3ce;box-shadow:0 3px #dca3c44d;
 }
 .wish::before,.wish::after {
-  content:"";position:absolute;background:#fffdfb;border:1px solid #e3b3ce;border-radius:50%;
+  content:"";position:absolute;box-sizing:border-box;
+  background:#fffdfb;border:1px solid #e3b3ce;border-radius:50%;
 }
-.wish::before {left:43%;top:calc(100% + 2px);width:clamp(7px,1.1cqw,15px);aspect-ratio:1}
-.wish::after {left:49%;top:calc(100% + clamp(11px,1.6cqw,20px));width:clamp(4px,.62cqw,8px);aspect-ratio:1}
+.wish::before {left:43%;top:calc(100% + 2px);width:calc(var(--guest-gap) * .56);aspect-ratio:1}
+.wish::after {left:49%;top:calc(100% + var(--guest-gap) * .67);width:calc(var(--guest-gap) * .28);aspect-ratio:1}
 .wish canvas {display:block;width:100%;height:auto}
 .scene.enter .wish {animation:thought .34s .24s ease-out both}
 @keyframes thought {from{opacity:0;transform:translateY(8px) scale(.84)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -62,7 +69,7 @@ h2 {margin:8px 0 9px;font-size:clamp(1.16rem,2.8vw,1.73rem);letter-spacing:-.027
   --edge:clamp(9px,1.05cqw,17px);
   --control-width:clamp(222px,28cqw,371px);
   --control-height:clamp(148px,31cqh,282px);
-  --guest-space:calc(100cqh - var(--controls-top) - var(--control-height) - 19px);
+  --guest-space:calc(100cqh - var(--controls-top) - var(--control-height) - 16px);
   --lane-start:calc(var(--control-width) + 2 * var(--edge));
   --belt-width:min(calc(100cqw - var(--lane-start) - var(--edge)),280cqh);
   --play-inset:calc((100cqw + var(--lane-start) - var(--edge) - var(--belt-width)) / 2);
